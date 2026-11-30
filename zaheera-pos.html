@@ -31,11 +31,15 @@ body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:13px;back
 .body{flex:1;display:flex;min-height:0}
 .side{width:160px;background:var(--side);color:#fff;display:flex;flex-direction:column;overflow-y:auto;flex:none}
 .side h4{margin:0;background:#f2f2f2;color:#000;padding:10px 0 10px 12px;font-size:12px;letter-spacing:.5px;display:flex;gap:8px;align-items:center}
-.side button{background:none;border:0;border-left:5px solid transparent;color:#fff;text-align:left;padding:10px 12px;font-weight:700;font-size:11px;letter-spacing:.4px;cursor:pointer;text-transform:uppercase;line-height:1.25;display:flex;align-items:center;gap:8px;font-family:inherit;width:100%}
-.side button .bullet{display:inline-block;width:6px;height:6px;background:var(--gold);border-radius:1px;flex:none}
-.side button:hover{background:#55595d}
-.side button.active{background:#fff;color:#000;border-left-color:var(--gold)}
-.side button.active .bullet{background:var(--red)}
+.side button{background:none;border:0;border-left:4px solid transparent;color:#e2e2e2;text-align:left;padding:9px 10px;font-weight:700;font-size:11px;letter-spacing:.4px;cursor:pointer;text-transform:uppercase;line-height:1.2;display:flex;align-items:center;gap:8px;font-family:inherit;width:100%;transition:all .15s ease}
+.side button .nav-ic{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:stroke .15s}
+.side button:hover{background:#55595d;color:#fff}
+.side button:hover .nav-ic{stroke:#fff}
+.side button.active{background:#fff;color:var(--red);border-left-color:var(--gold);font-weight:800}
+.side button.active .nav-ic{stroke:var(--red)}
+.side button .nav-arrow{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;margin-left:auto;opacity:0;transition:opacity .15s,transform .15s}
+.side button:hover .nav-arrow{opacity:0.6}
+.side button.active .nav-arrow{opacity:1;stroke:var(--red);transform:translateX(2px)}
 
 .main{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff;border-left:2px solid #888}
 #view{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -314,11 +318,30 @@ const SCREENS = {
 };
 let current = 'home', sideMode = 'master';
 
+const NAV_ICONS = {
+  product: `<svg class="nav-ic" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+  customer: `<svg class="nav-ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  supplier: `<svg class="nav-ic" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+  expense: `<svg class="nav-ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+  opening: `<svg class="nav-ic" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  points: `<svg class="nav-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>`,
+  salesperson: `<svg class="nav-ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  barcode: `<svg class="nav-ic" viewBox="0 0 24 24"><line x1="3" y1="4" x2="3" y2="20"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="11" y1="4" x2="11" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/><line x1="19" y1="4" x2="19" y2="20"/><line x1="21" y1="4" x2="21" y2="20"/></svg>`,
+  reference: `<svg class="nav-ic" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  price: `<svg class="nav-ic" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
+  transfer: `<svg class="nav-ic" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+  split: `<svg class="nav-ic" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`,
+  debit: `<svg class="nav-ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>`,
+  expenseentry: `<svg class="nav-ic" viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>`,
+  balance: `<svg class="nav-ic" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  stockadj: `<svg class="nav-ic" viewBox="0 0 24 24"><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>`
+};
+
 function buildSide(){
   const isTxn = sideMode === 'txn';
   const list = isTxn ? TXN_NAV : MASTER_NAV;
   $('#side').innerHTML = `<h4>${isTxn ? 'TRANSACTION' : 'MASTER MENU'}</h4>` + list.map(([id, label]) =>
-    `<button data-nav="${id}" class="${current===id?'active':''}"><span class="bullet"></span>${label}</button>`
+    `<button data-nav="${id}" class="${current===id?'active':''}">${NAV_ICONS[id] || ''}<span>${label}</span><svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>`
   ).join('');
 }
 
