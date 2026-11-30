@@ -16,6 +16,6 @@ Open `index.html` or `zaheera-pos.html` directly in any modern web browser.
 ### Using Local Server
 Run with Python:
 ```bash
-python -m http.server 8000
+python -m http.server 8088
 ```
-Then visit `http://localhost:8000/`.
+Then visit `http://localhost:8088/`.
