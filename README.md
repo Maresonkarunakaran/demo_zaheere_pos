@@ -1,6 +1,6 @@
-# Zaheera Super Stores - Billing POS
+# ABC Super Stores - Billing POS
 
-A web-based Point of Sale (POS) and inventory management billing system for Zaheera Super Stores.
+A web-based Point of Sale (POS) and inventory management billing system for ABC Super Stores.
 
 ## Features
 - **POS Billing**: Quick item scanning/lookup, barcode search, discounts, round off, and invoice generation.

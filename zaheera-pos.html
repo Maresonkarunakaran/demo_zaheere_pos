@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zaheera Super Stores - Billing POS</title>
+<title>ABC Super Stores - Billing POS</title>
 <style>
 :root{
   --red:#8b0000; --yellow:#ffff8a; --gold:#ffe600;
@@ -15,23 +15,27 @@ html,body{height:100%}
 body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:13px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;color:#000}
 
 /* header */
-.topbar{background:var(--yellow);height:56px;display:flex;align-items:center;border-bottom:2px solid var(--red);flex:none}
-.logo{width:76px;height:52px;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 4px}
-.logo div{width:66px;height:46px;border-radius:50%;background:radial-gradient(circle,#e33 0,#900 70%);color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;text-shadow:0 1px 2px #000}
-.brand{font-weight:700;font-size:17px;margin-left:8px;flex:1;letter-spacing:.3px}
-.tools{display:flex}
-.tool{background:none;border:0;cursor:pointer;font-family:"Brush Script MT","Segoe Script",cursive;font-style:italic;font-weight:700;font-size:14px;color:#222;display:flex;flex-direction:column;align-items:center;padding:3px 9px;min-width:62px}
-.tool i{font-style:normal;font-size:20px;height:26px;line-height:26px;font-family:"Segoe UI Emoji",sans-serif}
-.tool:hover{background:rgba(255,255,255,.55)}
+.topbar{background:var(--yellow);height:58px;display:flex;align-items:center;border-bottom:2px solid var(--red);flex:none;font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.logo{width:86px;height:52px;display:flex;align-items:center;justify-content:center;margin:0 8px}
+.logo-badge{width:80px;height:44px;background:var(--red);border:2px solid var(--gold);border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,0.2)}
+.logo-title{color:#fff;font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-weight:900;font-size:19px;line-height:1;letter-spacing:1.5px;text-shadow:0 1px 2px rgba(0,0,0,0.5)}
+.logo-sub{color:var(--gold);font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-weight:800;font-size:8px;line-height:1;letter-spacing:1px;margin-top:2px;text-transform:uppercase}
+.brand{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-weight:900;font-size:19px;margin-left:8px;flex:1;letter-spacing:1px;color:var(--red);text-transform:uppercase}
+.tools{display:flex;gap:3px;align-items:center}
+.tool{background:none;border:1px solid transparent;border-radius:4px;cursor:pointer;font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-style:normal;font-weight:800;font-size:11px;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;min-width:62px;text-transform:uppercase;letter-spacing:.4px;transition:all .15s ease}
+.tool .t-icon{width:18px;height:18px;stroke:var(--red);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:3px}
+.tool:hover{background:rgba(255,255,255,.7);border-color:#b5a035;color:#000}
+.tool:hover .t-icon{stroke:#600}
 
 /* body layout */
 .body{flex:1;display:flex;min-height:0}
 .side{width:160px;background:var(--side);color:#fff;display:flex;flex-direction:column;overflow-y:auto;flex:none}
 .side h4{margin:0;background:#f2f2f2;color:#000;padding:10px 0 10px 12px;font-size:12px;letter-spacing:.5px;display:flex;gap:8px;align-items:center}
-.side button{background:none;border:0;border-left:5px solid transparent;color:#fff;text-align:center;padding:9px 4px;font-weight:700;font-size:11px;letter-spacing:.3px;cursor:pointer;text-transform:uppercase;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
-.side button .ic{font-size:18px;line-height:20px}
+.side button{background:none;border:0;border-left:5px solid transparent;color:#fff;text-align:left;padding:10px 12px;font-weight:700;font-size:11px;letter-spacing:.4px;cursor:pointer;text-transform:uppercase;line-height:1.25;display:flex;align-items:center;gap:8px;font-family:inherit;width:100%}
+.side button .bullet{display:inline-block;width:6px;height:6px;background:var(--gold);border-radius:1px;flex:none}
 .side button:hover{background:#55595d}
 .side button.active{background:#fff;color:#000;border-left-color:var(--gold)}
+.side button.active .bullet{background:var(--red)}
 
 .main{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff;border-left:2px solid #888}
 #view{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -82,9 +86,9 @@ td.num,th.num{text-align:right}
 
 /* home */
 .home{padding:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;overflow:auto}
-.tile{background:#fff;border:2px solid var(--red);padding:18px 10px;text-align:center;cursor:pointer;font-weight:700;letter-spacing:.3px;font-size:13px;display:flex;flex-direction:column;gap:8px;align-items:center;min-height:120px;justify-content:center;font-family:"Georgia",serif}
-.tile:hover{background:var(--yellow)}
-.tile .ic{font-size:34px;font-family:"Segoe UI Emoji",sans-serif}
+.tile{background:#fff;border:2px solid var(--red);padding:18px 10px;text-align:center;cursor:pointer;font-weight:800;letter-spacing:.6px;font-size:12px;display:flex;flex-direction:column;gap:10px;align-items:center;min-height:120px;justify-content:center;font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;transition:all .15s}
+.tile:hover{background:var(--yellow);transform:translateY(-1px)}
+.tile svg{width:32px;height:32px;stroke:var(--red);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .kpis{display:flex;gap:16px;padding:16px 24px 0}
 .kpi{background:var(--yellow);border:2px solid var(--red);padding:12px 18px;min-width:200px}
 .kpi b{display:block;font-size:22px;color:var(--red)}
@@ -143,20 +147,58 @@ table.grid input.cell{width:80px;border:1px solid #aaa;padding:2px 4px;font-fami
 <body>
 
 <div class="topbar">
-  <div class="logo"><div>ZSS</div></div>
-  <div class="brand">ZAHEERA SUPER STORES</div>
+  <div class="logo">
+    <div class="logo-badge">
+      <div class="logo-title">ABC</div>
+      <div class="logo-sub">STORES</div>
+    </div>
+  </div>
+  <div class="brand">ABC SUPER STORES</div>
   <div class="tools">
-    <button class="tool" data-act="backup"><i>&#9729;</i>Backup</button>
-    <button class="tool" data-go="home"><i>&#8962;</i>Home</button>
-    <button class="tool" data-go="home"><i>&#9881;</i>Master</button>
-    <button class="tool" data-toast="Purchase module coming soon"><i>&#128722;</i>Purchase</button>
-    <button class="tool" data-go="sales"><i>&#128717;</i>Sales</button>
-    <button class="tool" data-toast="Payment module coming soon"><i>&#128176;</i>Payment</button>
-    <button class="tool" data-go="stockadj"><i>&#8634;</i>Transaction</button>
-    <button class="tool" data-toast="Report module coming soon"><i>&#128202;</i>Report</button>
-    <button class="tool" data-toast="Settings coming soon"><i>&#9881;</i>Settings</button>
-    <button class="tool" data-toast="Help: F2 Barcode, F9 Save, F10 Save &amp; Print, Esc Clear"><i>&#10067;</i>Help</button>
-    <button class="tool" data-act="logout"><i>&#9211;</i>Logout</button>
+    <button class="tool" data-act="backup">
+      <svg class="t-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Backup</span>
+    </button>
+    <button class="tool" data-go="home">
+      <svg class="t-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tool" data-go="home">
+      <svg class="t-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      <span>Master</span>
+    </button>
+    <button class="tool" data-toast="Purchase module coming soon">
+      <svg class="t-icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>Purchase</span>
+    </button>
+    <button class="tool" data-go="sales">
+      <svg class="t-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span>Sales</span>
+    </button>
+    <button class="tool" data-toast="Payment module coming soon">
+      <svg class="t-icon" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <span>Payment</span>
+    </button>
+    <button class="tool" data-go="stockadj">
+      <svg class="t-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      <span>Transaction</span>
+    </button>
+    <button class="tool" data-toast="Report module coming soon">
+      <svg class="t-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Report</span>
+    </button>
+    <button class="tool" data-toast="Settings coming soon">
+      <svg class="t-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2 2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+    <button class="tool" data-toast="Help: F2 Barcode, F9 Save, F10 Save &amp; Print, Esc Clear">
+      <svg class="t-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Help</span>
+    </button>
+    <button class="tool" data-act="logout">
+      <svg class="t-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Logout</span>
+    </button>
   </div>
 </div>
 
@@ -175,28 +217,28 @@ table.grid input.cell{width:80px;border:1px solid #aaa;padding:2px 4px;font-fami
 
 <script>
 /* ================= DATA ================= */
-const KEY = 'zss-pos-v1';
+const KEY = 'abc-pos-v1';
 const seed = {
   products: [
-    {id:1, barcode:'ZSS3633', brand:'', name:'SR 400 BRUSH', price:55, ws:50, pur:27, gst:18, hsn:'39241090', uom:'PCS'},
-    {id:2, barcode:'ZSS3632', brand:'RIGHT', name:'BOX 9SQ 11', price:75, ws:65, pur:40, gst:18, hsn:'39231090', uom:'PCS'},
-    {id:3, barcode:'ZSS3631', brand:'RIGHT', name:'BOX 12SQ 22', price:150, ws:125, pur:85, gst:18, hsn:'39231090', uom:'PCS'},
-    {id:4, barcode:'ZSS3630', brand:'ABS', name:'BLOOM 18 2ND GRADE', price:220, ws:195, pur:150, gst:18, hsn:'39241090', uom:'PCS'},
-    {id:5, barcode:'ZSS3628', brand:'SEAMA', name:'PRISTINE BRUSH SMALL', price:40, ws:35, pur:25.5, gst:18, hsn:'39241090', uom:'PCS'},
-    {id:6, barcode:'ZSS3625', brand:'SEAMA', name:'DUSTBIN GARBIN 12LTR', price:200, ws:180, pur:137, gst:18, hsn:'39241090', uom:'PCS'},
-    {id:7, barcode:'ZSS3619', brand:'ASIAN', name:'FLEXIWAVE COMBO SET', price:199, ws:198, pur:139.3, gst:18, hsn:'39249090', uom:'SET'},
-    {id:8, barcode:'ZSS3617', brand:'PEXPO', name:'AUSTIN ART 1000', price:1160, ws:1055, pur:812.24, gst:18, hsn:'961700', uom:'PCS'},
-    {id:9, barcode:'ZSS3616', brand:'PEXPO', name:'SIPZY 1200', price:790, ws:715, pur:549.51, gst:5, hsn:'73239390', uom:'PCS'},
-    {id:10, barcode:'ZSS3614', brand:'', name:'VISIRI', price:15, ws:12, pur:8, gst:18, hsn:'39241090', uom:'PCS'}
+    {id:1, barcode:'ABC3633', brand:'', name:'SR 400 BRUSH', price:55, ws:50, pur:27, gst:18, hsn:'39241090', uom:'PCS'},
+    {id:2, barcode:'ABC3632', brand:'RIGHT', name:'BOX 9SQ 11', price:75, ws:65, pur:40, gst:18, hsn:'39231090', uom:'PCS'},
+    {id:3, barcode:'ABC3631', brand:'RIGHT', name:'BOX 12SQ 22', price:150, ws:125, pur:85, gst:18, hsn:'39231090', uom:'PCS'},
+    {id:4, barcode:'ABC3630', brand:'ABS', name:'BLOOM 18 2ND GRADE', price:220, ws:195, pur:150, gst:18, hsn:'39241090', uom:'PCS'},
+    {id:5, barcode:'ABC3628', brand:'SEAMA', name:'PRISTINE BRUSH SMALL', price:40, ws:35, pur:25.5, gst:18, hsn:'39241090', uom:'PCS'},
+    {id:6, barcode:'ABC3625', brand:'SEAMA', name:'DUSTBIN GARBIN 12LTR', price:200, ws:180, pur:137, gst:18, hsn:'39241090', uom:'PCS'},
+    {id:7, barcode:'ABC3619', brand:'ASIAN', name:'FLEXIWAVE COMBO SET', price:199, ws:198, pur:139.3, gst:18, hsn:'39249090', uom:'SET'},
+    {id:8, barcode:'ABC3617', brand:'PEXPO', name:'AUSTIN ART 1000', price:1160, ws:1055, pur:812.24, gst:18, hsn:'961700', uom:'PCS'},
+    {id:9, barcode:'ABC3616', brand:'PEXPO', name:'SIPZY 1200', price:790, ws:715, pur:549.51, gst:5, hsn:'73239390', uom:'PCS'},
+    {id:10, barcode:'ABC3614', brand:'', name:'VISIRI', price:15, ws:12, pur:8, gst:18, hsn:'39241090', uom:'PCS'}
   ],
   customers: [
     {id:1, cid:'1004', name:'BALAMURUGAN', address:'', phone:'9442016717', cardNo:'9442016717', gst:'', city:'', type:'RETAIL'},
     {id:2, cid:'2004', name:'SHASHAA MESS', address:'129, Saroji', phone:'9843199982', cardNo:'9843199982', gst:'', city:'', type:'RETAIL'},
-    {id:3, cid:'2005', name:'ZAHEERA SUPER STORES', address:'658, Thomas', phone:'7871713245', cardNo:'', gst:'33FOEPA00XXXX', city:'Coimbatore', type:'RETAIL'}
+    {id:3, cid:'2005', name:'ABC SUPER STORES', address:'658, Thomas', phone:'7871713245', cardNo:'', gst:'33FOEPA00XXXX', city:'Coimbatore', type:'RETAIL'}
   ],
   suppliers: [
     {id:1, name:'SENSO', address:'', phone:'8320399878', gst:'', state:'Rajkot', code:''},
-    {id:2, name:'ZAHEERA PLASTIC STORES', address:'Coimbatore', phone:'', gst:'33AFWPA7054B1ZO', state:'Tamil Nadu', code:'33'},
+    {id:2, name:'ABC PLASTIC STORES', address:'Coimbatore', phone:'', gst:'33AFWPA7054B1ZO', state:'Tamil Nadu', code:'33'},
     {id:3, name:'SAKTHI AGENCIES', address:'Mulanur', phone:'', gst:'33BLDPM2598C1Z8', state:'Tamil Nadu', code:'33'}
   ],
   salespersons: [
@@ -222,7 +264,7 @@ const seed = {
 };
 
 // merge saved data over the seed so older saves still load
-let state = {...structuredClone(seed), ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {})};
+let state = {...structuredClone(seed), ...(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('zss-pos-v1') || 'null') || {})};
 const persist = () => localStorage.setItem(KEY, JSON.stringify(state));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -255,13 +297,13 @@ function printHTML(title, body){
 
 /* ================= NAVIGATION ================= */
 const MASTER_NAV = [
-  ['product','PRODUCT MASTER','📦'], ['customer','CUSTOMER MASTER','👥'], ['supplier','SUPPLIER MASTER','🚚'],
-  ['expense','EXPENSE MASTER','💵'], ['opening','OPENING ENTRY','📂'], ['points','POINTS MASTER','💯'],
-  ['salesperson','SALES PERSON MASTER','🧑‍💼'], ['barcode','BARCODE MASTER','🏷️'], ['reference','REFERENCE MASTER','🪙'],
-  ['price','PRICE EDITION','⚖️'], ['transfer','STOCK TRANSFER','🔁'], ['split','SPLIT PRODUCTS','✂️']
+  ['product','PRODUCT MASTER'], ['customer','CUSTOMER MASTER'], ['supplier','SUPPLIER MASTER'],
+  ['expense','EXPENSE MASTER'], ['opening','OPENING ENTRY'], ['points','POINTS MASTER'],
+  ['salesperson','SALES PERSON MASTER'], ['barcode','BARCODE MASTER'], ['reference','REFERENCE MASTER'],
+  ['price','PRICE EDITION'], ['transfer','STOCK TRANSFER'], ['split','SPLIT PRODUCTS']
 ];
 const TXN_NAV = [
-  ['debit','DEBIT NOTE','🧾'], ['expenseentry','EXPENSES ENTRY','💸'], ['balance','BALANCE ENTRY','💰'], ['stockadj','STOCK ADJUST','📥']
+  ['debit','DEBIT NOTE'], ['expenseentry','EXPENSES ENTRY'], ['balance','BALANCE ENTRY'], ['stockadj','STOCK ADJUST']
 ];
 const TXN_SCREENS = new Set(['stockadj','debit','expenseentry','balance']);
 const SCREENS = {
@@ -275,8 +317,8 @@ let current = 'home', sideMode = 'master';
 function buildSide(){
   const isTxn = sideMode === 'txn';
   const list = isTxn ? TXN_NAV : MASTER_NAV;
-  $('#side').innerHTML = `<h4>${isTxn ? '▤ TRANSACTION' : '☰ MASTER MENU'}</h4>` + list.map(([id, label, ic]) =>
-    `<button data-nav="${id}" class="${current===id?'active':''}"><span class="ic">${ic}</span>${label}</button>`
+  $('#side').innerHTML = `<h4>${isTxn ? 'TRANSACTION' : 'MASTER MENU'}</h4>` + list.map(([id, label]) =>
+    `<button data-nav="${id}" class="${current===id?'active':''}"><span class="bullet"></span>${label}</button>`
   ).join('');
 }
 
@@ -294,20 +336,41 @@ function renderHome(){
   const todays = state.sales.filter(s => new Date(s.date).toLocaleDateString('en-IN') === today);
   const total = todays.reduce((a, b) => a + b.final, 0);
   $('#view').innerHTML = `
-    <div class="screen-title"><span>Home</span><span></span></div>
+    <div class="screen-title"><span>Home Dashboard</span><span></span></div>
     <div class="kpis">
       <div class="kpi">Today's Bills<b>${todays.length}</b></div>
       <div class="kpi">Today's Sales<b>₹ ${total.toFixed(2)}</b></div>
       <div class="kpi">Products<b>${state.products.length}</b></div>
     </div>
     <div class="home">
-      <div class="tile" data-go="sales"><span class="ic">🛒</span>NEW SALES BILL</div>
-      <div class="tile" data-go="product"><span class="ic">📦</span>PRODUCT MASTER</div>
-      <div class="tile" data-go="customer"><span class="ic">👥</span>CUSTOMER MASTER</div>
-      <div class="tile" data-go="supplier"><span class="ic">🚚</span>SUPPLIER MASTER</div>
-      <div class="tile" data-go="salesperson"><span class="ic">🧑‍💼</span>SALES PERSON MASTER</div>
-      <div class="tile" data-go="expense"><span class="ic">💵</span>EXPENSE MASTER</div>
-      <div class="tile" data-go="stockadj"><span class="ic">📥</span>STOCK ADJUST</div>
+      <div class="tile" data-go="sales">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>NEW SALES BILL</span>
+      </div>
+      <div class="tile" data-go="product">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>PRODUCT MASTER</span>
+      </div>
+      <div class="tile" data-go="customer">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>CUSTOMER MASTER</span>
+      </div>
+      <div class="tile" data-go="supplier">
+        <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span>SUPPLIER MASTER</span>
+      </div>
+      <div class="tile" data-go="salesperson">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>SALES PERSON MASTER</span>
+      </div>
+      <div class="tile" data-go="expense">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>EXPENSE MASTER</span>
+      </div>
+      <div class="tile" data-go="stockadj">
+        <svg viewBox="0 0 24 24"><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+        <span>STOCK ADJUST</span>
+      </div>
     </div>`;
 }
 
@@ -635,7 +698,7 @@ function bindTransfer(){
   const transferDoc = () => {
     const c = curTransfer();
     const rows = c.items.map((it,i) => `<tr><td>${i+1}</td><td>${esc(it.barcode)}</td><td>${esc(it.name)}</td><td style="text-align:right">${it.qty}</td></tr>`).join('');
-    printHTML('Stock Transfer ' + c.vno, `<h2>ZAHEERA SUPER STORES</h2><h3 style="text-align:center">Stock Transfer</h3>
+    printHTML('Stock Transfer ' + c.vno, `<h2>ABC SUPER STORES</h2><h3 style="text-align:center">Stock Transfer</h3>
       <p>V.No: <b>${c.vno}</b> &nbsp; Date: ${esc(c.date)} &nbsp; Branch To: <b>${esc(c.branch)}</b></p>
       <table><thead><tr><th>#</th><th>Barcode</th><th>Product</th><th>Qty</th></tr></thead><tbody>${rows}</tbody></table>`);
   };
@@ -871,7 +934,7 @@ function finishBill(print){
 function printBill(b){
   const rows = b.items.map((i, n) => `<tr><td>${n+1}</td><td>${esc(i.name)}</td><td style="text-align:right">${i.qty} x ${i.rate.toFixed(2)}</td><td style="text-align:right">${i.amount.toFixed(2)}</td></tr>`).join('');
   printHTML('Bill ' + b.no, `<div style="width:300px;margin:0 auto;font-family:monospace;font-size:12px">
-    <h2>ZAHEERA SUPER STORES</h2><p style="text-align:center">Bill No: ${String(b.no).padStart(5,'0')}<br>${new Date(b.date).toLocaleString('en-IN')}<br>
+    <h2>ABC SUPER STORES</h2><p style="text-align:center">Bill No: ${String(b.no).padStart(5,'0')}<br>${new Date(b.date).toLocaleString('en-IN')}<br>
     Customer: ${esc(b.customer)} | ${esc(b.payment)}</p>
     <table>${rows}</table>
     <table><tr><td>Taxable</td><td style="text-align:right">${b.taxable.toFixed(2)}</td></tr>
@@ -894,7 +957,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a && a.dataset.act === 'backup') {
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], {type:'application/json'}));
-    Object.assign(document.createElement('a'), {href:url, download:'zss-backup-' + Date.now() + '.json'}).click();
+    Object.assign(document.createElement('a'), {href:url, download:'abc-backup-' + Date.now() + '.json'}).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('Backup downloaded');
   }
