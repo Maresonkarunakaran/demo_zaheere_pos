@@ -846,6 +846,173 @@ kbd{
 }
 .toast.show{display:block;animation:fadein 0.2s ease}
 @keyframes fadein{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Stock Transfer Layout */
+.pinkbg{
+  background: var(--bg);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 18px;
+  overflow: auto;
+}
+.tr-top{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: stretch;
+  flex: none;
+  margin-bottom: 12px;
+}
+.tr-left{
+  flex: 1;
+  min-height: 250px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+}
+.tr-left-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.tr-info-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tr-info-card{
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.tr-info-lbl{
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.tr-info-val{
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+.tr-guidance{
+  margin-top: auto;
+  background: #f1f5f9;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.tr-right{
+  width: 520px;
+  flex: none;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.trow{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trow label{
+  font-weight: 700;
+  font-size: 12.5px;
+  width: 100px;
+  text-align: right;
+  color: #334155;
+  flex: none;
+}
+.trow label.sm{
+  width: auto;
+  font-size: 12px;
+  margin-left: 8px;
+}
+.trow select, .trow input{
+  height: 36px;
+  font-size: 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  flex: 1;
+}
+.trow.full{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trow.full .ac{
+  flex: 1;
+  width: 100%;
+}
+.trow.btns{
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* Home Data Tables */
+.dash-tables{
+  padding: 0 24px 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: none;
+}
+.dash-card{
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.dash-card-header{
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: #334155;
+}
+.dash-card-body{
+  max-height: 220px;
+  overflow: auto;
+}
+
 </style>
 </head>
 <body>
@@ -950,8 +1117,8 @@ const seed = {
     {id:10, barcode:'ABC3614', brand:'', name:'VISIRI', price:15, ws:12, pur:8, gst:18, hsn:'39241090', uom:'PCS'}
   ],
   customers: [
-    {id:1, cid:'1004', name:'BALAMURUGAN', address:'', phone:'9442016717', cardNo:'9442016717', gst:'', city:'', type:'RETAIL'},
-    {id:2, cid:'2004', name:'SHASHAA MESS', address:'129, Saroji', phone:'9843199982', cardNo:'9843199982', gst:'', city:'', type:'RETAIL'},
+    {id:1, cid:'1004', name:'BALAMURUGAN', address:'Main Street', phone:'9442016717', cardNo:'9442016717', gst:'', city:'Coimbatore', type:'RETAIL'},
+    {id:2, cid:'2004', name:'SHASHAA MESS', address:'129, Saroji', phone:'9843199982', cardNo:'9843199982', gst:'', city:'Coimbatore', type:'RETAIL'},
     {id:3, cid:'2005', name:'ABC SUPER STORES', address:'658, Thomas', phone:'7871713245', cardNo:'', gst:'33FOEPA00XXXX', city:'Coimbatore', type:'RETAIL'}
   ],
   suppliers: [
@@ -960,7 +1127,7 @@ const seed = {
     {id:3, name:'SAKTHI AGENCIES', address:'Mulanur', phone:'', gst:'33BLDPM2598C1Z8', state:'Tamil Nadu', code:'33'}
   ],
   salespersons: [
-    {id:1, name:'JAYRAJ', address:'CBE', phone:'', state:'Tamil Nadu', code:'33'},
+    {id:1, name:'JAYRAJ', address:'CBE', phone:'9842100001', state:'Tamil Nadu', code:'33'},
     {id:2, name:'JULIE', address:'CBE', phone:'9524934656', state:'Tamil Nadu', code:'33'},
     {id:3, name:'KAVITHA', address:'CBE', phone:'6381858340', state:'Tamil Nadu', code:'33'},
     {id:4, name:'NISHA', address:'CBE', phone:'9176854379', state:'Tamil Nadu', code:'33'}
@@ -971,18 +1138,121 @@ const seed = {
     {id:7, code:7, name:'PREM KUMAR'}, {id:8, code:8, name:'PALANI GOLD'}, {id:9, code:9, name:'AGENCIES'},
     {id:10, code:10, name:'POONUSAMY'}
   ],
-  openings: [],
-  transfers: [],
-  adjustments: [],
+  openings: [
+    {id: 1, cash: 'Cash', amount: 5000, date: todayISO()},
+    {id: 2, cash: 'BankTransfer', amount: 25000, date: todayISO()}
+  ],
+  transfers: [
+    {
+      vno: 1,
+      branch: 'Mulanur',
+      date: todayISO(),
+      items: [
+        {id: 1, barcode: 'ABC3633', name: 'SR 400 BRUSH', qty: 10},
+        {id: 2, barcode: 'ABC3632', name: 'BOX 9SQ 11', qty: 5}
+      ]
+    }
+  ],
+  adjustments: [
+    {
+      id: 1,
+      type: 'Sales',
+      customer: 'BALAMURUGAN',
+      city: 'Coimbatore',
+      amount: 450,
+      mode: 'CASH',
+      remarks: 'Return',
+      date: todayISO()
+    }
+  ],
   branches: ['Coimbatore Main','Mulanur','Erode','Tiruppur','Chennai'],
   remarks: ['Damage','Return','Expired','Gift','Other'],
-  sales: [],
-  billNo: 1,
-  transferNo: 1
+  sales: [
+    {
+      id: 1,
+      no: 1001,
+      date: new Date().toISOString(),
+      customer: 'BALAMURUGAN',
+      salesperson: 'JAYRAJ',
+      items: [
+        {id: 1, barcode: 'ABC3633', name: 'SR 400 BRUSH', qty: 2, rate: 55, gst: 18},
+        {id: 2, barcode: 'ABC3632', name: 'BOX 9SQ 11', qty: 1, rate: 75, gst: 18}
+      ],
+      taxable: 156.78,
+      gst: 28.22,
+      disc: 5,
+      net: 180,
+      round: 0,
+      final: 180,
+      pay: 'CASH'
+    },
+    {
+      id: 2,
+      no: 1002,
+      date: new Date().toISOString(),
+      customer: 'SHASHAA MESS',
+      salesperson: 'JULIE',
+      items: [
+        {id: 3, barcode: 'ABC3631', name: 'BOX 12SQ 22', qty: 3, rate: 150, gst: 18},
+        {id: 4, barcode: 'ABC3630', name: 'BLOOM 18 2ND GRADE', qty: 1, rate: 220, gst: 18}
+      ],
+      taxable: 567.80,
+      gst: 102.20,
+      disc: 20,
+      net: 650,
+      round: 0,
+      final: 650,
+      pay: 'UPI'
+    },
+    {
+      id: 3,
+      no: 1003,
+      date: new Date().toISOString(),
+      customer: 'ABC SUPER STORES',
+      salesperson: 'KAVITHA',
+      items: [
+        {id: 8, barcode: 'ABC3617', name: 'AUSTIN ART 1000', qty: 1, rate: 1160, gst: 18}
+      ],
+      taxable: 983.05,
+      gst: 176.95,
+      disc: 60,
+      net: 1100,
+      round: 0,
+      final: 1100,
+      pay: 'CARD'
+    }
+  ],
+  billNo: 1004,
+  transferNo: 2
 };
 
 // merge saved data over the seed so older saves still load
-let state = {...structuredClone(seed), ...(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('zss-pos-v1') || 'null') || {})};
+function loadState(){
+  let saved = null;
+  try {
+    const raw = localStorage.getItem(KEY) || localStorage.getItem('zss-pos-v1');
+    if (raw) saved = JSON.parse(raw);
+  } catch(e){}
+
+  const base = structuredClone(seed);
+  if (!saved) return base;
+
+  // Merge but ensure all arrays always have data
+  return {
+    ...base,
+    ...saved,
+    products: (saved.products && saved.products.length > 0) ? saved.products : base.products,
+    customers: (saved.customers && saved.customers.length > 0) ? saved.customers : base.customers,
+    suppliers: (saved.suppliers && saved.suppliers.length > 0) ? saved.suppliers : base.suppliers,
+    salespersons: (saved.salespersons && saved.salespersons.length > 0) ? saved.salespersons : base.salespersons,
+    expenses: (saved.expenses && saved.expenses.length > 0) ? saved.expenses : base.expenses,
+    sales: (saved.sales && saved.sales.length > 0) ? saved.sales : base.sales,
+    transfers: (saved.transfers && saved.transfers.length > 0) ? saved.transfers : base.transfers,
+    adjustments: (saved.adjustments && saved.adjustments.length > 0) ? saved.adjustments : base.adjustments,
+    openings: (saved.openings && saved.openings.length > 0) ? saved.openings : base.openings
+  };
+}
+let state = loadState();
 const persist = () => localStorage.setItem(KEY, JSON.stringify(state));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1008,7 +1278,174 @@ function printHTML(title, body){
   if (!w) { toast('Pop-up blocked — allow pop-ups to print'); return; }
   w.document.write(`<!doctype html><html><head><title>${esc(title)}</title>
   <style>body{font-family:Arial;font-size:12px;margin:14px}h2{text-align:center;margin:4px 0}
-  table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:3px 5px}th{background:#8b0000;color:#fff}</style>
+  table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:3px 5px}th{background:#8b0000;color:#fff}
+/* Stock Transfer Layout */
+.pinkbg{
+  background: var(--bg);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 18px;
+  overflow: auto;
+}
+.tr-top{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: stretch;
+  flex: none;
+  margin-bottom: 12px;
+}
+.tr-left{
+  flex: 1;
+  min-height: 250px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+}
+.tr-left-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.tr-info-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tr-info-card{
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.tr-info-lbl{
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.tr-info-val{
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+.tr-guidance{
+  margin-top: auto;
+  background: #f1f5f9;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.tr-right{
+  width: 520px;
+  flex: none;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.trow{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trow label{
+  font-weight: 700;
+  font-size: 12.5px;
+  width: 100px;
+  text-align: right;
+  color: #334155;
+  flex: none;
+}
+.trow label.sm{
+  width: auto;
+  font-size: 12px;
+  margin-left: 8px;
+}
+.trow select, .trow input{
+  height: 36px;
+  font-size: 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  flex: 1;
+}
+.trow.full{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trow.full .ac{
+  flex: 1;
+  width: 100%;
+}
+.trow.btns{
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* Home Data Tables */
+.dash-tables{
+  padding: 0 24px 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: none;
+}
+.dash-card{
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.dash-card-header{
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: #334155;
+}
+.dash-card-body{
+  max-height: 220px;
+  overflow: auto;
+}
+
+</style>
   </head><body>${body}</body></html>`);
   w.document.close(); w.focus(); w.print();
 }
@@ -1062,6 +1499,7 @@ function buildSide(){
 function go(screen){
   if (!SCREENS[screen]) { toast(screen.toUpperCase() + ' module not built yet'); return; }
   current = screen;
+  try { localStorage.setItem('abc-active-screen', screen); } catch(e){}
   sideMode = TXN_SCREENS.has(screen) ? 'txn' : 'master';
   buildSide();
   SCREENS[screen]();
@@ -1072,8 +1510,12 @@ function renderHome(){
   const today = new Date().toLocaleDateString('en-IN');
   const todays = state.sales.filter(s => new Date(s.date).toLocaleDateString('en-IN') === today);
   const total = todays.reduce((a, b) => a + b.final, 0);
+  
+  const recentBills = state.sales.slice(-5).reverse();
+  const topProducts = state.products.slice(0, 5);
+
   $('#view').innerHTML = `
-    <div class="screen-title"><span>Dashboard Overview</span><span></span></div>
+    <div class="screen-title"><span>Dashboard Overview</span><span style="font-size:12px;opacity:0.85">${today}</span></div>
     <div class="kpis">
       <div class="kpi">
         <div class="kpi-icon-wrap" style="background:#ecfdf5;color:#059669">
@@ -1103,6 +1545,7 @@ function renderHome(){
         </div>
       </div>
     </div>
+
     <div class="home">
       <div class="tile" data-go="sales">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
@@ -1117,20 +1560,70 @@ function renderHome(){
         <span>CUSTOMER MASTER</span>
       </div>
       <div class="tile" data-go="supplier">
-        <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
         <span>SUPPLIER MASTER</span>
       </div>
       <div class="tile" data-go="salesperson">
         <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>SALES PERSON MASTER</span>
       </div>
-      <div class="tile" data-go="expense">
-        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        <span>EXPENSE MASTER</span>
+      <div class="tile" data-go="transfer">
+        <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span>STOCK TRANSFER</span>
       </div>
       <div class="tile" data-go="stockadj">
         <svg viewBox="0 0 24 24"><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
         <span>STOCK ADJUST</span>
+      </div>
+    </div>
+
+    <div class="dash-tables">
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span>Recent Billing Transactions</span>
+          <button class="mini" data-go="sales" style="font-size:10px">+ New Bill</button>
+        </div>
+        <div class="dash-card-body">
+          <table class="grid">
+            <thead>
+              <tr><th>Bill #</th><th>Customer</th><th>Mode</th><th style="text-align:right">Amount</th></tr>
+            </thead>
+            <tbody>
+              ${recentBills.map(b => `
+                <tr>
+                  <td class="c">#${b.no}</td>
+                  <td><b>${esc(b.customer)}</b></td>
+                  <td><span class="status-badge" style="background:#e0f2fe;color:#0369a1">${esc(b.pay || 'CASH')}</span></td>
+                  <td class="num" style="font-weight:800;color:var(--green-dark)">₹ ${Number(b.final).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span>Fast-Moving Inventory Snapshot</span>
+          <button class="mini" data-go="product" style="font-size:10px">View All</button>
+        </div>
+        <div class="dash-card-body">
+          <table class="grid">
+            <thead>
+              <tr><th>Barcode</th><th>Product Name</th><th>GST</th><th style="text-align:right">Price</th></tr>
+            </thead>
+            <tbody>
+              ${topProducts.map(p => `
+                <tr>
+                  <td><code>${esc(p.barcode)}</code></td>
+                  <td>${esc(p.name)}</td>
+                  <td class="c">${p.gst}%</td>
+                  <td class="num" style="font-weight:700">₹ ${Number(p.price).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>`;
 }
@@ -1350,32 +1843,83 @@ function renderTransfer(){
   if (!trDraft) trDraft = newDraft();
   trView = null; trViewIdx = -1; trPick = null;
   $('#view').innerHTML = `
-    <div class="screen-title" style="font-style:italic;font-family:Georgia,serif;background:var(--red)"><span>Stock Transfer</span><span class="x" data-go="home">X</span></div>
+    <div class="screen-title"><span>Stock Transfer &amp; Branch Dispatch</span><span class="x" data-go="home">X</span></div>
     <div class="pinkbg">
       <div class="tr-top">
-        <div class="tr-left"></div>
+        <div class="tr-left">
+          <div class="tr-left-header">
+            <div style="font-weight:800;font-size:13px;color:var(--primary);display:flex;align-items:center;gap:6px">
+              <svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+              <span>Transfer Manifest Summary</span>
+            </div>
+            <span class="status-badge" id="trStatusBadge">DRAFT VOUCHER</span>
+          </div>
+          <div class="tr-info-grid">
+            <div class="tr-info-card">
+              <span class="tr-info-lbl">Destination Branch</span>
+              <b class="tr-info-val" id="trSummaryBranch" style="color:var(--primary)">-- Select Branch --</b>
+            </div>
+            <div class="tr-info-card">
+              <span class="tr-info-lbl">Voucher Number</span>
+              <b class="tr-info-val" id="trSummaryVno">#0001</b>
+            </div>
+            <div class="tr-info-card">
+              <span class="tr-info-lbl">Transfer Date</span>
+              <b class="tr-info-val" id="trSummaryDate">${todayISO()}</b>
+            </div>
+            <div class="tr-info-card">
+              <span class="tr-info-lbl">Items In Manifest</span>
+              <b class="tr-info-val" id="trSummaryQty" style="color:var(--green-dark)">0 Items (0 pcs)</b>
+            </div>
+          </div>
+          <div class="tr-guidance">
+            <div style="font-weight:800;font-size:11px;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;letter-spacing:0.5px">Dispatch Instructions</div>
+            <ul style="margin:0;padding-left:16px;font-size:12px;color:#475569;line-height:1.5">
+              <li>Use the form on the <b>right side</b> to select destination branch &amp; products.</li>
+              <li>Type barcode or product name to search, enter quantity, then click <b>Save Item</b>.</li>
+              <li>Click <b>Submit Transfer</b> to record inventory movement and generate documents.</li>
+            </ul>
+          </div>
+        </div>
+
         <div class="tr-right">
-          <div class="trow"><label>Branch To :</label>
-            <select id="trBranch" style="flex:1"><option value="">--</option>${state.branches.map(b=>`<option>${esc(b)}</option>`).join('')}</select></div>
-          <div class="trow"><label>Date :</label>
-            <input type="date" id="trDate" style="width:180px"><label class="sm">V.No :</label>
-            <input id="trVno" readonly style="width:100px;background:#ddd;font-weight:700;text-align:right"></div>
-          <div class="trow" style="padding-left:130px"><label style="min-width:auto;font-size:18px">Product Name</label></div>
-          <div class="trow full"><div class="ac"><input id="trProd" placeholder="Type product name or barcode"><div class="aclist" id="trAc"></div></div></div>
-          <div class="trow"><label>Qty :</label>
-            <input id="trQty" type="number" min="1" value="1" style="width:120px">
-            <button class="btn-gold" id="trSave">Save</button>
-            <button class="btn-gold" id="trSubmit">Submit</button></div>
-          <div class="trow btns" style="margin-top:6px">
-            <button class="btn-gold" id="trPrintDoc">Print Doc</button>
-            <button class="btn-gold" id="trPdf">Print PDF</button>
-            <button class="btn-gold" id="trPrev">&lt;&lt;Prev</button>
-            <button class="btn-gold" id="trNext">Next&gt;&gt;</button>
+          <div class="trow">
+            <label>Branch To :</label>
+            <select id="trBranch">
+              <option value="">-- Choose Destination Branch --</option>
+              ${state.branches.map(b=>`<option>${esc(b)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="trow">
+            <label>Date :</label>
+            <input type="date" id="trDate" style="flex:1">
+            <label class="sm">V.No :</label>
+            <input id="trVno" readonly style="width:80px;flex:none;background:#f1f5f9;font-weight:800;text-align:right">
+          </div>
+          <div class="trow">
+            <label>Product :</label>
+            <div class="ac" style="flex:1">
+              <input id="trProd" placeholder="Scan barcode or type product name...">
+              <div class="aclist" id="trAc"></div>
+            </div>
+          </div>
+          <div class="trow">
+            <label>Quantity :</label>
+            <input id="trQty" type="number" min="1" value="1" style="width:110px;flex:none">
+            <button class="btn-save" id="trSave" style="background:#059669;padding:6px 16px;font-size:12.5px">+ Save Item</button>
+            <button class="btn-save" id="trSubmit" style="background:var(--primary);padding:6px 16px;font-size:12.5px">&check; Submit</button>
+          </div>
+          <div class="trow btns">
+            <button class="btn-sec" id="trPrev">&laquo; Prev Voucher</button>
+            <button class="btn-sec" id="trNext">Next Voucher &raquo;</button>
+            <button class="btn-sec" id="trPrintDoc">Print Doc</button>
+            <button class="btn-sec" id="trPdf">PDF</button>
           </div>
         </div>
       </div>
-      <div class="grid-wrap" style="margin-top:10px"><table class="grid">
-        <thead><tr><th style="width:60px">Del</th><th style="width:50px">#</th><th>Barcode</th><th>Product</th><th>Qty</th></tr></thead>
+
+      <div class="grid-wrap" style="margin:0;box-shadow:var(--shadow-xs)"><table class="grid">
+        <thead><tr><th style="width:60px">Del</th><th style="width:50px">#</th><th>Barcode</th><th>Product Description</th><th style="text-align:right">Transfer Qty</th></tr></thead>
         <tbody id="trBody"></tbody>
       </table></div>
     </div>`;
@@ -1391,11 +1935,30 @@ function drawTransfer(){
   $('#trBranch').value = c.branch || '';
   $('#trDate').value = c.date;
   $('#trVno').value = c.vno;
+
+  // Update left-side summary indicators
+  if ($('#trSummaryBranch')) $('#trSummaryBranch').textContent = c.branch || '-- Select Branch --';
+  if ($('#trSummaryVno')) $('#trSummaryVno').textContent = '#' + String(c.vno).padStart(4, '0');
+  if ($('#trSummaryDate')) $('#trSummaryDate').textContent = c.date;
+  const totQty = c.items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+  if ($('#trSummaryQty')) $('#trSummaryQty').textContent = `${c.items.length} items (${totQty} pcs)`;
+  if ($('#trStatusBadge')) {
+    if (trView) {
+      $('#trStatusBadge').textContent = 'RECORDED TRANSFER';
+      $('#trStatusBadge').style.background = '#e0f2fe';
+      $('#trStatusBadge').style.color = '#0369a1';
+    } else {
+      $('#trStatusBadge').textContent = 'DRAFT VOUCHER';
+      $('#trStatusBadge').style.background = '#fef3c7';
+      $('#trStatusBadge').style.color = '#d97706';
+    }
+  }
+
   const readonly = !!trView;
   $('#trBody').innerHTML = c.items.map((it, i) => `
     <tr><td style="text-align:center">${readonly ? '' : `<button class="mini del" data-del="${i}">Del</button>`}</td>
-    <td class="c">${i+1}</td><td>${esc(it.barcode)}</td><td>${esc(it.name)}</td><td class="num">${it.qty}</td></tr>`).join('')
-    || `<tr><td colspan="5" style="text-align:center;color:#777">${readonly ? 'Saved transfer has no items' : 'No items — search a product and press Save'}</td></tr>`;
+    <td class="c">${i+1}</td><td><code>${esc(it.barcode)}</code></td><td><b>${esc(it.name)}</b></td><td class="num" style="font-weight:700">${it.qty}</td></tr>`).join('')
+    || `<tr><td colspan="5" style="text-align:center;color:#777">${readonly ? 'Saved transfer has no items' : 'No items added — search a product on the right and click Save Item'}</td></tr>`;
   ['#trSave','#trSubmit','#trBranch','#trDate','#trProd','#trQty'].forEach(s => $(s).disabled = readonly);
 }
 
@@ -1770,7 +2333,8 @@ function tick(){
 }
 $('#login').textContent = new Date().toLocaleString('en-IN', {dateStyle:'short', timeStyle:'short'});
 tick(); setInterval(tick, 1000);
-go('home');
+const startScreen = localStorage.getItem('abc-active-screen') || 'home';
+go(startScreen);
 </script>
 </body>
 </html>
