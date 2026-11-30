@@ -996,6 +996,37 @@ kbd{
 .toast.show{display:block;animation:fadein 0.2s ease}
 @keyframes fadein{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 
+/* Split Products Layout */
+.split-grid{
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+  flex: 1;
+  overflow: auto;
+  background: var(--bg);
+}
+.split-card{
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.split-card h3{
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
 /* Stock Transfer Layout */
 .pinkbg{
   background: var(--bg);
@@ -1376,6 +1407,21 @@ const seed = {
       pay: 'CARD'
     }
   ],
+  splits: [
+    {id: 1, date: todayISO(), parentName: 'DUSTBIN GARBIN 12LTR', parentQty: 1, child1: 'GARBIN LID 12LTR', child1Qty: 1, child2: 'GARBIN BUCKET 12LTR', child2Qty: 1, note: 'Pack breakup'}
+  ],
+  points: [
+    {id: 1, customer: 'BALAMURUGAN', billNo: '1001', pointsEarned: 18, pointsRedeemed: 0, balance: 18, date: todayISO()}
+  ],
+  debits: [
+    {id: 1, supplier: 'SENSO', date: todayISO(), invNo: 'DN-201', amount: 1250.00, reason: 'Damaged Goods Return', status: 'ADJUSTED'}
+  ],
+  expenseentries: [
+    {id: 1, category: 'Cash', date: todayISO(), amount: 350.00, paidTo: 'Tea & Refreshments', remarks: 'Staff break'}
+  ],
+  balances: [
+    {id: 1, date: todayISO(), counter: 'COUNTER-01', cashier: 'ABU', openingCash: 5000, cashSales: 180, expenses: 350, closingCash: 4830}
+  ],
   billNo: 1004,
   transferNo: 2
 };
@@ -1403,7 +1449,12 @@ function loadState(){
     sales: (saved.sales && saved.sales.length > 0) ? saved.sales : base.sales,
     transfers: (saved.transfers && saved.transfers.length > 0) ? saved.transfers : base.transfers,
     adjustments: (saved.adjustments && saved.adjustments.length > 0) ? saved.adjustments : base.adjustments,
-    openings: (saved.openings && saved.openings.length > 0) ? saved.openings : base.openings
+    openings: (saved.openings && saved.openings.length > 0) ? saved.openings : base.openings,
+    splits: (saved.splits && saved.splits.length > 0) ? saved.splits : (base.splits || []),
+    points: (saved.points && saved.points.length > 0) ? saved.points : (base.points || []),
+    debits: (saved.debits && saved.debits.length > 0) ? saved.debits : (base.debits || []),
+    expenseentries: (saved.expenseentries && saved.expenseentries.length > 0) ? saved.expenseentries : (base.expenseentries || []),
+    balances: (saved.balances && saved.balances.length > 0) ? saved.balances : (base.balances || [])
   };
 }
 let state = loadState();
@@ -1430,6 +1481,37 @@ function printHTML(title, body){
   w.document.write(`<!doctype html><html><head><title>${esc(title)}</title>
   <style>body{font-family:Arial;font-size:12px;margin:14px}h2{text-align:center;margin:4px 0}
   table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:3px 5px}th{background:#8b0000;color:#fff}
+/* Split Products Layout */
+.split-grid{
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+  flex: 1;
+  overflow: auto;
+  background: var(--bg);
+}
+.split-card{
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.split-card h3{
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
 /* Stock Transfer Layout */
 .pinkbg{
   background: var(--bg);
@@ -1616,7 +1698,9 @@ const SCREENS = {
   home: renderHome, sales: renderSales,
   product: () => renderMaster('product'), customer: () => renderMaster('customer'),
   supplier: () => renderMaster('supplier'), salesperson: () => renderMaster('salesperson'),
-  expense: renderExpense, opening: renderOpening, transfer: renderTransfer, stockadj: renderAdjust
+  barcode: () => renderMaster('barcode'), reference: () => renderMaster('reference'), price: () => renderMaster('price'),
+  expense: renderExpense, opening: renderOpening, transfer: renderTransfer, stockadj: renderAdjust,
+  split: renderSplit, points: renderPoints, debit: renderDebit, expenseentry: renderExpenseEntry, balance: renderBalance
 };
 let current = 'home', sideMode = 'master';
 
@@ -1799,6 +1883,31 @@ function renderHome(){
 
 /* ================= GENERIC MASTER (Product / Customer / Supplier / Sales Person) ================= */
 const MASTERS = {
+  barcode: {
+    title: 'Barcode Master Registry', list: 'products',
+    fields: [
+      ['barcode','Barcode ID'], ['name','Product Name'], ['brand','Brand'],
+      ['uom','Packaging Unit','sel',['PCS','SET','KG','NOS','BOX','PKT']], ['price','Retail MRP','num']
+    ],
+    cols: [['barcode','Barcode'],['name','Item Description'],['brand','Brand'],['uom','UOM'],['price','MRP (₹)','num']],
+    required: 'barcode'
+  },
+  reference: {
+    title: 'Reference Master (Brand & Categories)', list: 'products',
+    fields: [
+      ['brand','Brand / Maker'], ['hsn','HSN / SAC Code'], ['gst','Default GST %','nsel',[0,5,12,18,28]], ['name','Reference Item']
+    ],
+    cols: [['brand','Brand / Maker'],['hsn','HSN/SAC'],['gst','GST %','num'],['name','Reference Product']],
+    required: 'brand'
+  },
+  price: {
+    title: 'Price Edition & Margin Revision', list: 'products',
+    fields: [
+      ['name','Product Name'], ['pur','Purchase Cost','num'], ['ws','Wholesale Rate','num'], ['price','Retail Price (MRP)','num']
+    ],
+    cols: [['barcode','Barcode'],['name','Product Name'],['pur','Cost Rate (₹)','num'],['ws','Wholesale (₹)','num'],['price','Retail MRP (₹)','num']],
+    required: 'name'
+  },
   product: {
     title: 'Product Master', list: 'products',
     fields: [
@@ -1953,6 +2062,554 @@ function renderExpense(){
     }
   };
   $('#exXls').onclick = () => exportCSV('expenses', ['ID','ExpenseName'], state.expenses.map(r => [r.code, r.name]));
+}
+
+/* ================= SPLIT PRODUCTS MODULE ================= */
+function renderSplit(){
+  const prodOpts = state.products.map(p => `<option value="${esc(p.name)}">${esc(p.name)} (${esc(p.barcode)})</option>`).join('');
+
+  $('#view').innerHTML = `
+    <div class="screen-title">
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        <span>Split Products (Kit Breakup / Bundle De-bundling)</span>
+      </div>
+      <span class="x" data-go="home">X</span>
+    </div>
+
+    <div class="split-grid">
+      <!-- Input Panel -->
+      <div class="split-card">
+        <h3>1. Disassemble Parent Pack / Kit</h3>
+        <div class="fld">
+          <label>Date :</label>
+          <input class="inp" type="date" id="spDate" value="${todayISO()}">
+        </div>
+        <div class="fld">
+          <label>Parent Bundle / Master Item :</label>
+          <input class="inp" id="spParent" list="spParentList" placeholder="Select or type parent kit product...">
+          <datalist id="spParentList">${prodOpts}</datalist>
+        </div>
+        <div class="fld">
+          <label>Parent Units to Split (Qty) :</label>
+          <input class="inp" type="number" min="1" id="spParentQty" value="1">
+        </div>
+
+        <h3 style="margin-top:10px">2. Resulting Child Components</h3>
+        <div class="fld">
+          <label>Child Component 1 :</label>
+          <input class="inp" id="spChild1" list="spChildList1" placeholder="First split sub-product...">
+          <datalist id="spChildList1">${prodOpts}</datalist>
+        </div>
+        <div class="fld">
+          <label>Child 1 Generated Units :</label>
+          <input class="inp" type="number" min="1" id="spChild1Qty" value="1">
+        </div>
+        <div class="fld">
+          <label>Child Component 2 :</label>
+          <input class="inp" id="spChild2" list="spChildList2" placeholder="Second split sub-product...">
+          <datalist id="spChildList2">${prodOpts}</datalist>
+        </div>
+        <div class="fld">
+          <label>Child 2 Generated Units :</label>
+          <input class="inp" type="number" min="1" id="spChild2Qty" value="1">
+        </div>
+        <div class="fld">
+          <label>Breakup Note / Reason :</label>
+          <input class="inp" id="spNote" placeholder="e.g. Broken packaging, sell individual parts">
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button class="btn-save" id="spSaveBtn" style="flex:1">Process Product Split</button>
+          <button class="btn-sec" id="spClearBtn">Clear</button>
+        </div>
+      </div>
+
+      <!-- History Table Panel -->
+      <div class="split-card" style="padding:0;overflow:hidden">
+        <div style="padding:14px 18px;background:#f8fafc;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <b style="font-size:13px;text-transform:uppercase;color:#334155">Product Split &amp; Assembly History</b>
+          <button class="mini" id="spExport">Export CSV</button>
+        </div>
+        <div class="grid-wrap" style="flex:1;overflow:auto">
+          <table class="grid">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Parent Item</th>
+                <th>Deducted Qty</th>
+                <th>Child Breakdown</th>
+                <th>Reason / Note</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="spBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+
+  const drawSplits = () => {
+    const list = state.splits || [];
+    $('#spBody').innerHTML = list.map((s, i) => `
+      <tr>
+        <td class="c">${i+1}</td>
+        <td>${esc(s.date)}</td>
+        <td><b style="color:var(--primary)">${esc(s.parentName)}</b></td>
+        <td class="c"><span class="badge" style="background:#fee2e2;color:#991b1b">-${s.parentQty} pcs</span></td>
+        <td>
+          <div>• ${esc(s.child1)}: <b>+${s.child1Qty}</b></div>
+          <div>• ${esc(s.child2)}: <b>+${s.child2Qty}</b></div>
+        </td>
+        <td>${esc(s.note || '--')}</td>
+        <td class="c"><button class="mini del" data-sp-del="${s.id}">Delete</button></td>
+      </tr>
+    `).join('') || `<tr><td colspan="7" style="text-align:center;padding:24px;color:#777">No product splits recorded yet</td></tr>`;
+  };
+
+  drawSplits();
+
+  $('#spSaveBtn').onclick = () => {
+    const parentName = $('#spParent').value.trim();
+    const parentQty = Number($('#spParentQty').value) || 1;
+    const child1 = $('#spChild1').value.trim();
+    const child1Qty = Number($('#spChild1Qty').value) || 1;
+    const child2 = $('#spChild2').value.trim();
+    const child2Qty = Number($('#spChild2Qty').value) || 1;
+    const note = $('#spNote').value.trim();
+    const date = $('#spDate').value || todayISO();
+
+    if (!parentName) return toast('Please select or enter the Parent Product');
+    if (!child1 || !child2) return toast('Please specify at least 2 child components');
+
+    if (!state.splits) state.splits = [];
+    state.splits.unshift({
+      id: nextId(state.splits),
+      date,
+      parentName,
+      parentQty,
+      child1,
+      child1Qty,
+      child2,
+      child2Qty,
+      note
+    });
+
+    persist();
+    drawSplits();
+    toast(`Successfully split ${parentQty} unit(s) of ${parentName}`);
+    $('#spParent').value = '';
+    $('#spChild1').value = '';
+    $('#spChild2').value = '';
+    $('#spNote').value = '';
+  };
+
+  $('#spClearBtn').onclick = () => {
+    $('#spParent').value = '';
+    $('#spChild1').value = '';
+    $('#spChild2').value = '';
+    $('#spNote').value = '';
+    toast('Fields cleared');
+  };
+
+  $('#spBody').onclick = e => {
+    const btn = e.target.closest('button[data-sp-del]');
+    if (!btn) return;
+    if (!confirm('Delete this split record?')) return;
+    const id = Number(btn.dataset.spDel);
+    state.splits = state.splits.filter(x => x.id !== id);
+    persist();
+    drawSplits();
+    toast('Split record deleted');
+  };
+
+  $('#spExport').onclick = () => {
+    exportCSV('product-splits', ['Date','Parent Product','Parent Qty','Child 1','Child 1 Qty','Child 2','Child 2 Qty','Note'],
+      (state.splits || []).map(s => [s.date, s.parentName, s.parentQty, s.child1, s.child1Qty, s.child2, s.child2Qty, s.note])
+    );
+  };
+}
+
+/* ================= POINTS MASTER ================= */
+function renderPoints(){
+  const custOpts = state.customers.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+
+  $('#view').innerHTML = `
+    <div class="screen-title"><span>Customer Loyalty &amp; Reward Points</span><span class="x" data-go="home">X</span></div>
+    <div class="fgrid" style="background:#f8fafc;border-bottom:1px solid var(--border)">
+      <label>Customer :</label>
+      <select id="ptCust"><option value="">-- Choose Customer --</option>${custOpts}</select>
+      <label>Bill Reference # :</label>
+      <input id="ptBill" placeholder="e.g. 1004">
+      <label>Points to Award :</label>
+      <input type="number" id="ptEarned" value="10">
+      <label>Points to Redeem :</label>
+      <input type="number" id="ptRedeemed" value="0">
+    </div>
+    <div class="fbtns">
+      <button class="btn-save" id="ptSave">Post Points Entry</button>
+      <button class="btn-sec" id="ptExport">Export CSV</button>
+    </div>
+    <div class="grid-wrap" style="flex:1">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>#</th><th>Date</th><th>Customer</th><th>Bill #</th><th>Points Awarded</th><th>Points Redeemed</th><th>Net Points</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ptBody"></tbody>
+      </table>
+    </div>`;
+
+  const drawPoints = () => {
+    const list = state.points || [];
+    $('#ptBody').innerHTML = list.map((p, i) => `
+      <tr>
+        <td class="c">${i+1}</td>
+        <td>${esc(p.date)}</td>
+        <td><b>${esc(p.customer)}</b></td>
+        <td class="c">#${p.billNo}</td>
+        <td class="num" style="color:var(--green-dark);font-weight:700">+${p.pointsEarned}</td>
+        <td class="num" style="color:var(--primary);font-weight:700">-${p.pointsRedeemed}</td>
+        <td class="num" style="font-weight:800">${p.balance} pts</td>
+        <td class="c"><button class="mini del" data-pt-del="${p.id}">Del</button></td>
+      </tr>
+    `).join('') || `<tr><td colspan="8" style="text-align:center;padding:24px;color:#777">No loyalty points recorded yet</td></tr>`;
+  };
+
+  drawPoints();
+
+  $('#ptSave').onclick = () => {
+    const customer = $('#ptCust').value;
+    if (!customer) return toast('Select customer');
+    const billNo = $('#ptBill').value.trim() || 'MANUAL';
+    const pointsEarned = Number($('#ptEarned').value) || 0;
+    const pointsRedeemed = Number($('#ptRedeemed').value) || 0;
+    const balance = pointsEarned - pointsRedeemed;
+
+    if (!state.points) state.points = [];
+    state.points.unshift({
+      id: nextId(state.points),
+      customer,
+      billNo,
+      pointsEarned,
+      pointsRedeemed,
+      balance,
+      date: todayISO()
+    });
+    persist();
+    drawPoints();
+    toast(`Loyalty points updated for ${customer}`);
+  };
+
+  $('#ptBody').onclick = e => {
+    const btn = e.target.closest('button[data-pt-del]');
+    if (!btn) return;
+    const id = Number(btn.dataset.ptDel);
+    state.points = state.points.filter(x => x.id !== id);
+    persist();
+    drawPoints();
+    toast('Points entry removed');
+  };
+
+  $('#ptExport').onclick = () => {
+    exportCSV('loyalty-points', ['Date','Customer','BillNo','Earned','Redeemed','NetBalance'],
+      (state.points || []).map(p => [p.date, p.customer, p.billNo, p.pointsEarned, p.pointsRedeemed, p.balance])
+    );
+  };
+}
+
+/* ================= DEBIT NOTE MODULE ================= */
+function renderDebit(){
+  const suppOpts = state.suppliers.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+
+  $('#view').innerHTML = `
+    <div class="screen-title"><span>Debit Note (Purchase Return to Supplier)</span><span class="x" data-go="home">X</span></div>
+    <div class="fgrid" style="background:#f8fafc;border-bottom:1px solid var(--border)">
+      <label>Supplier :</label>
+      <select id="dnSupp"><option value="">-- Choose Supplier --</option>${suppOpts}</select>
+      <label>Original Invoice # :</label>
+      <input id="dnInv" placeholder="e.g. SUP-INV-9921">
+      <label>Debit Amount (₹) :</label>
+      <input type="number" id="dnAmt" placeholder="0.00">
+      <label>Reason :</label>
+      <input id="dnReason" placeholder="Damaged, short quantity, or price dispute">
+    </div>
+    <div class="fbtns">
+      <button class="btn-save" id="dnSave">Issue Debit Note</button>
+      <button class="btn-sec" id="dnExport">Export CSV</button>
+    </div>
+    <div class="grid-wrap" style="flex:1">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>#</th><th>Date</th><th>Debit Note #</th><th>Supplier</th><th>Inv Ref</th><th>Amount (₹)</th><th>Reason</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="dnBody"></tbody>
+      </table>
+    </div>`;
+
+  const drawDebits = () => {
+    const list = state.debits || [];
+    $('#dnBody').innerHTML = list.map((d, i) => `
+      <tr>
+        <td class="c">${i+1}</td>
+        <td>${esc(d.date)}</td>
+        <td><b>DN-${String(d.id).padStart(4,'0')}</b></td>
+        <td><b>${esc(d.supplier)}</b></td>
+        <td>${esc(d.invNo || '--')}</td>
+        <td class="num" style="color:var(--primary);font-weight:800">₹ ${Number(d.amount).toFixed(2)}</td>
+        <td>${esc(d.reason || '--')}</td>
+        <td class="c"><span class="badge" style="background:#dcfce7;color:#15803d">${esc(d.status || 'ISSUED')}</span></td>
+        <td class="c"><button class="mini del" data-dn-del="${d.id}">Del</button></td>
+      </tr>
+    `).join('') || `<tr><td colspan="9" style="text-align:center;padding:24px;color:#777">No debit notes issued yet</td></tr>`;
+  };
+
+  drawDebits();
+
+  $('#dnSave').onclick = () => {
+    const supplier = $('#dnSupp').value;
+    const amount = Number($('#dnAmt').value);
+    if (!supplier) return toast('Select supplier');
+    if (!amount) return toast('Enter valid debit amount');
+
+    if (!state.debits) state.debits = [];
+    state.debits.unshift({
+      id: nextId(state.debits),
+      supplier,
+      invNo: $('#dnInv').value.trim(),
+      amount,
+      reason: $('#dnReason').value.trim(),
+      status: 'ISSUED',
+      date: todayISO()
+    });
+    persist();
+    drawDebits();
+    toast(`Debit note issued to ${supplier}`);
+    $('#dnAmt').value = '';
+    $('#dnInv').value = '';
+    $('#dnReason').value = '';
+  };
+
+  $('#dnBody').onclick = e => {
+    const btn = e.target.closest('button[data-dn-del]');
+    if (!btn) return;
+    const id = Number(btn.dataset.dnDel);
+    state.debits = state.debits.filter(x => x.id !== id);
+    persist();
+    drawDebits();
+    toast('Debit note deleted');
+  };
+
+  $('#dnExport').onclick = () => {
+    exportCSV('debit-notes', ['ID','Date','Supplier','InvNo','Amount','Reason','Status'],
+      (state.debits || []).map(d => [d.id, d.date, d.supplier, d.invNo, d.amount, d.reason, d.status])
+    );
+  };
+}
+
+/* ================= EXPENSES ENTRY MODULE ================= */
+function renderExpenseEntry(){
+  const expOpts = state.expenses.map(e => `<option value="${esc(e.name)}">${esc(e.name)}</option>`).join('');
+
+  $('#view').innerHTML = `
+    <div class="screen-title"><span>Store Operational Expenses Voucher Entry</span><span class="x" data-go="home">X</span></div>
+    <div class="fgrid" style="background:#f8fafc;border-bottom:1px solid var(--border)">
+      <label>Expense Category :</label>
+      <select id="eeCat"><option value="">-- Select Category --</option>${expOpts}</select>
+      <label>Voucher Date :</label>
+      <input type="date" id="eeDate" value="${todayISO()}">
+      <label>Amount (₹) :</label>
+      <input type="number" id="eeAmt" placeholder="0.00">
+      <label>Paid To / Vendor :</label>
+      <input id="eePaid" placeholder="Recipient name or vendor">
+      <label>Remarks :</label>
+      <input id="eeRem" placeholder="Description of expenditure">
+    </div>
+    <div class="fbtns">
+      <button class="btn-save" id="eeSave">Record Expense Voucher</button>
+      <button class="btn-sec" id="eeExport">Export CSV</button>
+    </div>
+    <div class="grid-wrap" style="flex:1">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>#</th><th>Voucher #</th><th>Date</th><th>Category</th><th>Paid To</th><th>Remarks</th><th>Amount (₹)</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="eeBody"></tbody>
+      </table>
+    </div>`;
+
+  const drawExpenses = () => {
+    const list = state.expenseentries || [];
+    $('#eeBody').innerHTML = list.map((e, i) => `
+      <tr>
+        <td class="c">${i+1}</td>
+        <td><b>EV-${String(e.id).padStart(4,'0')}</b></td>
+        <td>${esc(e.date)}</td>
+        <td><span class="badge" style="background:#f1f5f9;font-weight:700">${esc(e.category)}</span></td>
+        <td><b>${esc(e.paidTo || '--')}</b></td>
+        <td>${esc(e.remarks || '--')}</td>
+        <td class="num" style="color:var(--primary);font-weight:800">₹ ${Number(e.amount).toFixed(2)}</td>
+        <td class="c"><button class="mini del" data-ee-del="${e.id}">Del</button></td>
+      </tr>
+    `).join('') || `<tr><td colspan="8" style="text-align:center;padding:24px;color:#777">No expense vouchers recorded yet</td></tr>`;
+  };
+
+  drawExpenses();
+
+  $('#eeSave').onclick = () => {
+    const category = $('#eeCat').value;
+    const amount = Number($('#eeAmt').value);
+    if (!category) return toast('Select category');
+    if (!amount) return toast('Enter expense amount');
+
+    if (!state.expenseentries) state.expenseentries = [];
+    state.expenseentries.unshift({
+      id: nextId(state.expenseentries),
+      category,
+      date: $('#eeDate').value || todayISO(),
+      amount,
+      paidTo: $('#eePaid').value.trim(),
+      remarks: $('#eeRem').value.trim()
+    });
+    persist();
+    drawExpenses();
+    toast('Expense voucher saved');
+    $('#eeAmt').value = '';
+    $('#eePaid').value = '';
+    $('#eeRem').value = '';
+  };
+
+  $('#eeBody').onclick = e => {
+    const btn = e.target.closest('button[data-ee-del]');
+    if (!btn) return;
+    const id = Number(btn.dataset.eeDel);
+    state.expenseentries = state.expenseentries.filter(x => x.id !== id);
+    persist();
+    drawExpenses();
+    toast('Expense deleted');
+  };
+
+  $('#eeExport').onclick = () => {
+    exportCSV('expenses-ledger', ['ID','Date','Category','PaidTo','Remarks','Amount'],
+      (state.expenseentries || []).map(e => [e.id, e.date, e.category, e.paidTo, e.remarks, e.amount])
+    );
+  };
+}
+
+/* ================= BALANCE ENTRY / DAY-END RECONCILIATION ================= */
+function renderBalance(){
+  const todaySales = state.sales.filter(s => new Date(s.date).toLocaleDateString('en-IN') === new Date().toLocaleDateString('en-IN'));
+  const cashSalesTotal = todaySales.filter(s => (s.payment || s.pay || '').includes('CASH')).reduce((a, b) => a + (b.final || 0), 0);
+  const upiSalesTotal = todaySales.filter(s => (s.payment || s.pay || '').includes('UPI')).reduce((a, b) => a + (b.final || 0), 0);
+  const cardSalesTotal = todaySales.filter(s => (s.payment || s.pay || '').includes('CARD')).reduce((a, b) => a + (b.final || 0), 0);
+
+  $('#view').innerHTML = `
+    <div class="screen-title"><span>Day-End Cash Drawer &amp; Balance Reconciliation</span><span class="x" data-go="home">X</span></div>
+    
+    <div style="padding:16px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;background:#f8fafc;border-bottom:1px solid var(--border)">
+      <div class="tot-card">
+        <span class="tot-label">Today's Cash Sales</span>
+        <b class="tot-val" style="color:var(--green-dark)">₹ ${cashSalesTotal.toFixed(2)}</b>
+      </div>
+      <div class="tot-card">
+        <span class="tot-label">UPI / QR Sales</span>
+        <b class="tot-val" style="color:#0284c7">₹ ${upiSalesTotal.toFixed(2)}</b>
+      </div>
+      <div class="tot-card">
+        <span class="tot-label">Card Sales</span>
+        <b class="tot-val" style="color:#7c3aed">₹ ${cardSalesTotal.toFixed(2)}</b>
+      </div>
+      <div class="tot-card">
+        <span class="tot-label">Total Bills Invoiced</span>
+        <b class="tot-val">${todaySales.length} bills</b>
+      </div>
+    </div>
+
+    <div class="fgrid" style="background:#fff;border-bottom:1px solid var(--border)">
+      <label>Reconciliation Date :</label>
+      <input type="date" id="balDate" value="${todayISO()}">
+      <label>Counter Register :</label>
+      <input id="balCounter" value="POS-01 (MAIN COUNTER)" readonly>
+      <label>Cashier In Charge :</label>
+      <input id="balCashier" value="ABU" readonly>
+      <label>Opening Float Cash (₹) :</label>
+      <input type="number" id="balOpen" value="5000">
+      <label>Actual Cash in Drawer (₹) :</label>
+      <input type="number" id="balActual" placeholder="Enter physical cash counted">
+      <label>Reconciliation Remarks :</label>
+      <input id="balRem" placeholder="Discrepancy remarks or notes">
+    </div>
+    <div class="fbtns">
+      <button class="btn-save" id="balSave">Save Daily Reconciliation</button>
+      <button class="btn-sec" id="balExport">Export CSV</button>
+    </div>
+    <div class="grid-wrap" style="flex:1">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>#</th><th>Date</th><th>Counter</th><th>Cashier</th><th>Opening Float</th><th>System Cash Sales</th><th>Actual Drawer Cash</th><th>Variance</th><th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="balBody"></tbody>
+      </table>
+    </div>`;
+
+  const drawBalances = () => {
+    const list = state.balances || [];
+    $('#balBody').innerHTML = list.map((b, i) => {
+      const expected = (b.openingCash || 0) + (b.cashSales || 0);
+      const diff = (b.closingCash || 0) - expected;
+      return `
+        <tr>
+          <td class="c">${i+1}</td>
+          <td>${esc(b.date)}</td>
+          <td><b>${esc(b.counter)}</b></td>
+          <td>${esc(b.cashier)}</td>
+          <td class="num">₹ ${Number(b.openingCash || 0).toFixed(2)}</td>
+          <td class="num" style="color:var(--green-dark)">₹ ${Number(b.cashSales || 0).toFixed(2)}</td>
+          <td class="num" style="font-weight:800">₹ ${Number(b.closingCash || 0).toFixed(2)}</td>
+          <td class="num" style="font-weight:800;color:${diff<0?'var(--primary)':'var(--green-dark)'}">
+            ${diff>=0?'+':''}₹ ${diff.toFixed(2)}
+          </td>
+          <td>${esc(b.remarks || 'OK')}</td>
+        </tr>`;
+    }).join('') || `<tr><td colspan="9" style="text-align:center;padding:24px;color:#777">No day-end drawer balances saved yet</td></tr>`;
+  };
+
+  drawBalances();
+
+  $('#balSave').onclick = () => {
+    const closingCash = Number($('#balActual').value);
+    if (isNaN(closingCash) || closingCash <= 0) return toast('Please enter actual cash counted in drawer');
+    const openingCash = Number($('#balOpen').value) || 0;
+
+    if (!state.balances) state.balances = [];
+    state.balances.unshift({
+      id: nextId(state.balances),
+      date: $('#balDate').value || todayISO(),
+      counter: $('#balCounter').value,
+      cashier: $('#balCashier').value,
+      openingCash,
+      cashSales: cashSalesTotal,
+      closingCash,
+      remarks: $('#balRem').value.trim()
+    });
+    persist();
+    drawBalances();
+    toast('Daily cash drawer reconciliation recorded!');
+  };
+
+  $('#balExport').onclick = () => {
+    exportCSV('cash-drawer-reconciliation', ['Date','Counter','Cashier','OpeningFloat','CashSales','ClosingCash','Remarks'],
+      (state.balances || []).map(b => [b.date, b.counter, b.cashier, b.openingCash, b.cashSales, b.closingCash, b.remarks])
+    );
+  };
 }
 
 /* ================= OPENING ENTRY ================= */
