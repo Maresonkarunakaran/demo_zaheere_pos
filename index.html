@@ -1101,6 +1101,11 @@ kbd{
 <div class="toast" id="toast"></div>
 
 <script>
+/* ================= HELPERS & UTILITIES ================= */
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nextId = list => (list.reduce((m, r) => Math.max(m, r.id), 0) + 1);
+
 /* ================= DATA ================= */
 const KEY = 'abc-pos-v1';
 const seed = {
@@ -1255,9 +1260,6 @@ function loadState(){
 let state = loadState();
 const persist = () => localStorage.setItem(KEY, JSON.stringify(state));
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const nextId = list => (list.reduce((m, r) => Math.max(m, r.id), 0) + 1);
-const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
