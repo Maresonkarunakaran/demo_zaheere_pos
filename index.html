@@ -597,6 +597,146 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .kpi-label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
 .kpi-val{font-size:22px;color:var(--text);font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
 
+/* Product Billing Enhancements */
+.bill-container{
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: #ffffff;
+}
+.bill-quick-bar{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  background: #f1f5f9;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex: none;
+}
+.bill-quick-title{
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #475569;
+  white-space: nowrap;
+  letter-spacing: .4px;
+}
+.quick-chip{
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .15s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.quick-chip:hover{
+  background: #f8fafc;
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.quick-chip span.price{
+  color: var(--green-dark);
+  font-weight: 800;
+}
+.qty-stepper{
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.qty-stepper button{
+  background: #f8fafc;
+  border: 0;
+  width: 26px;
+  height: 28px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .12s;
+}
+.qty-stepper button:hover{
+  background: #e2e8f0;
+}
+.qty-stepper input{
+  width: 44px;
+  height: 28px;
+  border: 0;
+  border-left: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border-strong);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+}
+/* Modal Receipt Preview */
+.receipt-modal-backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.receipt-modal-card{
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2), 0 8px 10px -6px rgba(0,0,0,0.1);
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalPop .2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes modalPop{
+  from{transform:scale(0.95);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.receipt-modal-header{
+  background: #0f172a;
+  color: #ffffff;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.receipt-modal-body{
+  padding: 20px;
+  overflow-y: auto;
+  font-family: 'Segoe UI', Tahoma, monospace, sans-serif;
+  font-size: 12.5px;
+  background: #fdfdfd;
+}
+.receipt-modal-actions{
+  padding: 12px 18px;
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 /* Sales Billing Layout */
 .bill-head{
   display:grid;
@@ -2138,196 +2278,513 @@ function renderAdjust(){
     state.adjustments.map(r => [r.type, r.customer, r.city, r.amount, r.mode, r.remarks, r.date]));
 }
 
-/* ================= SALES / BILLING ================= */
+/* ================= SALES & PRODUCT BILLING ENGINE ================= */
 let cart = [];
 
 function renderSales(){
+  const quickItems = state.products.slice(0, 8);
+  const custOpts = state.customers.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  const spOpts = state.salespersons.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+
   $('#view').innerHTML = `
-    <div class="screen-title"><span>Sales Bill</span><span class="x" data-go="home">X</span></div>
-    <div class="bill-head">
-      <div class="fld"><label>Bill No :</label><input value="${String(state.billNo).padStart(5,'0')}" readonly></div>
-      <div class="fld"><label>Date :</label><input value="${new Date().toLocaleDateString('en-IN')}" readonly></div>
-      <div class="fld"><label>Customer :</label>
-        <select id="bCust"><option>WALK-IN</option>${state.customers.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></div>
-      <div class="fld"><label>Sales Person :</label>
-        <select id="bSp"><option value="">--</option>${state.salespersons.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select></div>
-      <div class="fld"><label>Payment :</label>
-        <select id="bPay"><option>CASH</option><option>CARD</option><option>UPI</option><option>CREDIT</option></select></div>
+    <div class="screen-title">
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>Product Billing &amp; Counter Checkout</span>
+      </div>
+      <span class="x" data-go="home" title="Close Billing">X</span>
     </div>
+
+    <!-- Bill Meta Bar -->
+    <div class="bill-head">
+      <div class="fld"><label>Bill Voucher No :</label><input value="${String(state.billNo).padStart(5,'0')}" readonly style="font-weight:800;color:var(--primary)"></div>
+      <div class="fld"><label>Billing Date :</label><input value="${new Date().toLocaleDateString('en-IN')}" readonly></div>
+      <div class="fld"><label>Customer Account :</label>
+        <select id="bCust"><option value="WALK-IN CUSTOMER">WALK-IN CUSTOMER</option>${custOpts}</select>
+      </div>
+      <div class="fld"><label>Sales Executive :</label>
+        <select id="bSp"><option value="">-- General Counter --</option>${spOpts}</select>
+      </div>
+      <div class="fld"><label>Payment Mode :</label>
+        <select id="bPay">
+          <option value="CASH">CASH</option>
+          <option value="UPI / QR">UPI / QR CODE</option>
+          <option value="CARD">CREDIT / DEBIT CARD</option>
+          <option value="CREDIT">STORE CREDIT (LEDGER)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Quick Item Tray -->
+    <div class="bill-quick-bar">
+      <span class="bill-quick-title">Quick Add:</span>
+      ${quickItems.map(p => `
+        <button class="quick-chip" type="button" data-quick-id="${p.id}" title="Click to add ${esc(p.name)}">
+          <span>${esc(p.name)}</span>
+          <span class="price">₹${p.price.toFixed(2)}</span>
+        </button>
+      `).join('')}
+    </div>
+
+    <!-- Barcode & Search Controls -->
     <div class="bill-search">
       <div class="search-fld">
-        <label><kbd>F2</kbd> Barcode Scan :</label>
+        <label><kbd>F2</kbd> Scan Barcode or Enter Code :</label>
         <div class="input-with-icon">
           <svg class="search-ic" viewBox="0 0 24 24"><line x1="3" y1="4" x2="3" y2="20"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="11" y1="4" x2="11" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/><line x1="19" y1="4" x2="19" y2="20"/><line x1="21" y1="4" x2="21" y2="20"/></svg>
-          <input class="inp" id="bBar" placeholder="Scan barcode or type and press Enter">
+          <input class="inp" id="bBar" placeholder="Scan or enter barcode (e.g. ABC3633) and press Enter">
         </div>
       </div>
       <div class="search-fld">
-        <label>Product Catalog Lookup :</label>
+        <label>Product Catalog Search :</label>
         <div class="ac">
           <div class="input-with-icon">
             <svg class="search-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input class="inp" id="bProd" placeholder="Type product name to search...">
+            <input class="inp" id="bProd" placeholder="Type product name or keyword (e.g. Brush, Box)...">
           </div>
           <div class="aclist" id="acList"></div>
         </div>
       </div>
     </div>
-    <div class="grid-wrap"><table class="grid">
-      <thead><tr><th>#</th><th>Barcode</th><th>Item Description</th><th>Qty</th><th>Rate</th><th>GST%</th><th>Taxable</th><th>GST</th><th>Amount</th><th>Del</th></tr></thead>
-      <tbody id="cartBody"></tbody>
-    </table></div>
+
+    <!-- Product Billed Table -->
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th style="width:110px">Barcode</th>
+            <th>Product Description</th>
+            <th style="width:130px;text-align:center">Qty</th>
+            <th style="width:110px;text-align:right">Unit Price</th>
+            <th style="width:70px;text-align:center">GST %</th>
+            <th style="width:100px;text-align:right">Taxable</th>
+            <th style="width:90px;text-align:right">GST Amount</th>
+            <th style="width:120px;text-align:right">Line Total</th>
+            <th style="width:60px;text-align:center">Del</th>
+          </tr>
+        </thead>
+        <tbody id="cartBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Footer Totals & Checkout -->
     <div class="bill-foot">
       <div class="totals" id="totals"></div>
       <div class="actions">
-        <button class="btn-sec" id="bClear"><kbd>Esc</kbd> Clear Bill</button>
-        <button class="btn-save" id="bSave"><kbd>F9</kbd> Save Bill</button>
-        <button class="btn-save" id="bPrint"><kbd>F10</kbd> Save &amp; Print</button>
+        <button class="btn-sec" id="bClear"><kbd>Esc</kbd> Clear Cart</button>
+        <button class="btn-save" id="bSave" style="background:var(--green)">
+          <svg style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <kbd>F9</kbd> Complete &amp; Save Bill
+        </button>
+        <button class="btn-save" id="bPrint" style="background:var(--primary)">
+          <svg style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.5" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <kbd>F10</kbd> Bill &amp; Print Receipt
+        </button>
       </div>
-    </div>`;
+    </div>
+    <div id="receiptModalArea"></div>`;
+
   bindSales();
   renderCart();
-  $('#bBar').focus();
+  $('#bBar')?.focus();
 }
 
 function lineOf(c){
-  const amount = c.qty * c.rate;
-  const taxable = amount / (1 + c.gst / 100);   // rates are GST-inclusive (MRP style)
-  return {amount, taxable, gst: amount - taxable};
+  const amount = (c.qty || 1) * (c.rate || 0);
+  const gstRate = Number(c.gst) || 0;
+  const taxable = gstRate > 0 ? (amount / (1 + gstRate / 100)) : amount;
+  return { amount, taxable, gst: amount - taxable };
 }
+
 function calc(){
   let qty = 0, amount = 0, taxable = 0, gst = 0;
-  cart.forEach(c => { const l = lineOf(c); qty += c.qty; amount += l.amount; taxable += l.taxable; gst += l.gst; });
-  const disc = Number($('#bDisc')?.value) || 0;
+  cart.forEach(c => {
+    const l = lineOf(c);
+    qty += Number(c.qty) || 0;
+    amount += l.amount;
+    taxable += l.taxable;
+    gst += l.gst;
+  });
+  const discInput = $('#bDisc');
+  const disc = Number(discInput?.value) || 0;
   const net = Math.max(0, amount - disc);
   const final = Math.round(net);
-  return {qty, amount, taxable, gst, disc, net, round: final - net, final};
+  return { qty, amount, taxable, gst, disc, net, round: final - net, final };
 }
+
 function renderCart(){
-  $('#cartBody').innerHTML = cart.map((c, i) => {
-    const l = lineOf(c);
-    return `<tr>
-      <td class="c">${i+1}</td><td>${esc(c.barcode)}</td><td>${esc(c.name)}</td>
-      <td style="text-align:center"><input class="cell" data-i="${i}" data-f="qty" type="number" min="1" value="${c.qty}"></td>
-      <td class="num"><input class="cell" data-i="${i}" data-f="rate" type="number" step="any" value="${c.rate}"></td>
-      <td class="num">${c.gst}</td><td class="num">${l.taxable.toFixed(2)}</td><td class="num">${l.gst.toFixed(2)}</td>
-      <td class="num">${l.amount.toFixed(2)}</td>
-      <td style="text-align:center"><button class="mini del" data-del="${i}">Delete</button></td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="10" style="text-align:center;color:#777">No items — scan a barcode or search a product (F2)</td></tr>`;
+  const cartBody = $('#cartBody');
+  if (!cartBody) return;
+
+  if (cart.length === 0) {
+    cartBody.innerHTML = `
+      <tr>
+        <td colspan="10" style="text-align:center;padding:36px 16px;color:#64748b">
+          <svg style="width:36px;height:36px;stroke:#94a3b8;fill:none;stroke-width:1.8;margin:0 auto 8px;display:block" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <b style="font-size:14px;color:#334155">Billing Cart is Empty</b><br>
+          <span style="font-size:12px;color:#64748b">Scan barcode, search products above, or click any quick item chip to start billing.</span>
+        </td>
+      </tr>`;
+  } else {
+    cartBody.innerHTML = cart.map((c, i) => {
+      const l = lineOf(c);
+      return `
+        <tr>
+          <td class="c">${i + 1}</td>
+          <td><code>${esc(c.barcode)}</code></td>
+          <td><b style="color:#0f172a">${esc(c.name)}</b></td>
+          <td style="text-align:center">
+            <div class="qty-stepper">
+              <button type="button" data-step="-1" data-i="${i}">-</button>
+              <input class="cell-qty" data-i="${i}" data-f="qty" type="number" min="1" value="${c.qty}">
+              <button type="button" data-step="1" data-i="${i}">+</button>
+            </div>
+          </td>
+          <td class="num">
+            <input class="cell" style="width:85px" data-i="${i}" data-f="rate" type="number" step="any" min="0" value="${c.rate.toFixed(2)}">
+          </td>
+          <td class="c"><span class="badge" style="background:#f1f5f9;font-weight:700">${c.gst}%</span></td>
+          <td class="num">₹ ${l.taxable.toFixed(2)}</td>
+          <td class="num">₹ ${l.gst.toFixed(2)}</td>
+          <td class="num" style="font-weight:800;color:var(--primary)">₹ ${l.amount.toFixed(2)}</td>
+          <td style="text-align:center">
+            <button class="mini del" data-del="${i}" title="Remove item">
+              <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
   renderTotals();
 }
+
 function renderTotals(){
+  const totalsEl = $('#totals');
+  if (!totalsEl) return;
   const t = calc();
-  const prev = $('#bDisc')?.value ?? '';
-  $('#totals').innerHTML = `
+  const prevDisc = $('#bDisc')?.value ?? '';
+
+  totalsEl.innerHTML = `
     <div class="tot-card">
-      <span class="tot-label">Items &amp; Qty</span>
-      <b class="tot-val">${cart.length} items &nbsp;|&nbsp; ${t.qty} pcs</b>
+      <span class="tot-label">Items &amp; Total Units</span>
+      <b class="tot-val">${cart.length} item${cart.length===1?'':'s'} &nbsp;|&nbsp; ${t.qty} pcs</b>
     </div>
     <div class="tot-card">
       <span class="tot-label">Taxable Base</span>
       <b class="tot-val">₹ ${t.taxable.toFixed(2)}</b>
     </div>
     <div class="tot-card">
-      <span class="tot-label">GST (CGST+SGST)</span>
+      <span class="tot-label">GST Tax (CGST+SGST)</span>
       <b class="tot-val">₹ ${t.gst.toFixed(2)}</b>
     </div>
     <div class="tot-card">
-      <span class="tot-label">Discount &amp; Round</span>
+      <span class="tot-label">Discount &amp; Round Off</span>
       <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
-        <input id="bDisc" type="number" min="0" step="any" placeholder="0.00" value="${prev}">
-        <span style="font-size:11px;color:var(--text-muted)">(${t.round>=0?'+':''}${t.round.toFixed(2)})</span>
+        <input id="bDisc" type="number" min="0" step="any" placeholder="0.00" value="${prevDisc}" style="width:90px;height:26px">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700">(${t.round >= 0 ? '+' : ''}${t.round.toFixed(2)})</span>
       </div>
     </div>
     <div class="tot-grand">
       <span class="grand-label">TOTAL AMOUNT PAYABLE</span>
       <b class="grand-val">₹ ${t.final.toFixed(2)}</b>
     </div>`;
-  $('#bDisc').oninput = renderTotals;
+
+  const discInput = $('#bDisc');
+  if (discInput) {
+    discInput.oninput = () => {
+      const t2 = calc();
+      const grandEl = document.querySelector('.grand-val');
+      if (grandEl) grandEl.textContent = `₹ ${t2.final.toFixed(2)}`;
+    };
+  }
 }
+
 function addItem(p){
+  if (!p) return;
   const ex = cart.find(c => c.id === p.id);
-  if (ex) ex.qty++;
-  else cart.push({id:p.id, barcode:p.barcode, name:p.name, qty:1, rate:p.price, gst:p.gst});
+  if (ex) {
+    ex.qty++;
+  } else {
+    cart.push({
+      id: p.id,
+      barcode: p.barcode,
+      name: p.name,
+      qty: 1,
+      rate: Number(p.price) || 0,
+      gst: Number(p.gst) || 0
+    });
+  }
   renderCart();
+  toast(`Added: ${p.name}`);
 }
-function hideAc(){ $('#acList').classList.remove('show'); $('#acList').innerHTML=''; }
+
+function hideAc(){
+  const list = $('#acList');
+  if (list) { list.classList.remove('show'); list.innerHTML = ''; }
+}
 
 function bindSales(){
   const bar = $('#bBar'), prod = $('#bProd');
-  bar.onkeydown = e => {
-    if (e.key !== 'Enter') return;
-    const v = bar.value.trim().toLowerCase();
-    const p = state.products.find(x => x.barcode.toLowerCase() === v);
-    if (p) addItem(p); else if (v) toast('Barcode not found: ' + bar.value);
-    bar.value = ''; bar.focus();
-  };
-  prod.oninput = () => {
-    const q = prod.value.trim().toLowerCase();
-    if (!q) return hideAc();
-    const hits = state.products.filter(p => p.name.toLowerCase().includes(q) || p.barcode.toLowerCase().includes(q)).slice(0, 8);
-    $('#acList').innerHTML = hits.map((p, i) =>
-      `<div class="acitem ${i===0?'hi':''}" data-id="${p.id}"><span>${esc(p.name)} <small>${esc(p.barcode)}</small></span><span>₹ ${p.price.toFixed(2)}</span></div>`
-    ).join('') || `<div class="acitem"><span>No match</span></div>`;
-    $('#acList').classList.add('show');
-  };
-  prod.onkeydown = e => {
-    if (e.key === 'Enter') {
-      const first = $('#acList .acitem[data-id]');
-      if (first) addItem(state.products.find(p => p.id === Number(first.dataset.id)));
+
+  // Quick Chips
+  document.querySelectorAll('.quick-chip[data-quick-id]').forEach(btn => {
+    btn.onclick = () => {
+      const p = state.products.find(x => x.id === Number(btn.dataset.quickId));
+      if (p) addItem(p);
+    };
+  });
+
+  // Barcode input
+  if (bar) {
+    bar.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      const v = bar.value.trim().toLowerCase();
+      if (!v) return;
+      const p = state.products.find(x => x.barcode.toLowerCase() === v || x.name.toLowerCase() === v);
+      if (p) {
+        addItem(p);
+        bar.value = '';
+      } else {
+        toast('Barcode not found: ' + bar.value);
+      }
+      bar.focus();
+    };
+  }
+
+  // Product Auto-complete
+  if (prod) {
+    prod.oninput = () => {
+      const q = prod.value.trim().toLowerCase();
+      if (!q) return hideAc();
+      const hits = state.products.filter(p =>
+        p.name.toLowerCase().includes(q) || p.barcode.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      const acList = $('#acList');
+      if (!acList) return;
+      acList.innerHTML = hits.map((p, i) => `
+        <div class="acitem ${i === 0 ? 'hi' : ''}" data-id="${p.id}">
+          <span><b>${esc(p.name)}</b> <small style="margin-left:6px">${esc(p.barcode)}</small></span>
+          <span style="font-weight:800;color:var(--green-dark)">₹ ${Number(p.price).toFixed(2)}</span>
+        </div>
+      `).join('') || `<div class="acitem"><span>No matching product found</span></div>`;
+      acList.classList.add('show');
+    };
+
+    prod.onkeydown = e => {
+      if (e.key === 'Enter') {
+        const first = $('#acList .acitem[data-id]');
+        if (first) {
+          addItem(state.products.find(p => p.id === Number(first.dataset.id)));
+          prod.value = ''; hideAc(); prod.focus();
+        }
+      }
+      if (e.key === 'Escape') { prod.value = ''; hideAc(); }
+    };
+
+    $('#acList').onclick = e => {
+      const it = e.target.closest('.acitem[data-id]');
+      if (!it) return;
+      addItem(state.products.find(p => p.id === Number(it.dataset.id)));
       prod.value = ''; hideAc(); prod.focus();
-    }
-    if (e.key === 'Escape') { prod.value = ''; hideAc(); }
-  };
-  $('#acList').onclick = e => {
-    const it = e.target.closest('.acitem[data-id]'); if (!it) return;
-    addItem(state.products.find(p => p.id === Number(it.dataset.id)));
-    prod.value = ''; hideAc(); prod.focus();
-  };
-  $('#cartBody').onchange = e => {
-    const i = Number(e.target.dataset.i), f = e.target.dataset.f;
-    if (isNaN(i) || !f) return;
-    const v = Number(e.target.value);
-    if (f === 'qty') cart[i].qty = Math.max(1, v || 1);
-    if (f === 'rate') cart[i].rate = Math.max(0, v || 0);
-    renderCart();
-  };
-  $('#cartBody').onclick = e => {
-    const d = e.target.dataset.del; if (d === undefined) return;
-    cart.splice(Number(d), 1); renderCart();
-  };
+    };
+  }
+
+  // Cart body input events (stepper buttons, qty, rate, del)
+  const cartBody = $('#cartBody');
+  if (cartBody) {
+    cartBody.onchange = e => {
+      const i = Number(e.target.dataset.i);
+      const f = e.target.dataset.f;
+      if (isNaN(i) || !f || !cart[i]) return;
+      const v = Number(e.target.value);
+      if (f === 'qty') cart[i].qty = Math.max(1, v || 1);
+      if (f === 'rate') cart[i].rate = Math.max(0, v || 0);
+      renderCart();
+    };
+
+    cartBody.onclick = e => {
+      // Stepper
+      const stepBtn = e.target.closest('button[data-step]');
+      if (stepBtn) {
+        const i = Number(stepBtn.dataset.i);
+        const delta = Number(stepBtn.dataset.step);
+        if (!isNaN(i) && cart[i]) {
+          cart[i].qty = Math.max(1, (cart[i].qty || 1) + delta);
+          renderCart();
+        }
+        return;
+      }
+      // Delete
+      const delBtn = e.target.closest('button[data-del]');
+      if (delBtn) {
+        const d = Number(delBtn.dataset.del);
+        if (!isNaN(d)) {
+          const removed = cart.splice(d, 1);
+          renderCart();
+          if (removed[0]) toast(`Removed ${removed[0].name}`);
+        }
+      }
+    };
+  }
+
+  // Clear, Save, Print buttons
   $('#bClear').onclick = clearBill;
   $('#bSave').onclick = () => finishBill(false);
   $('#bPrint').onclick = () => finishBill(true);
 }
-function clearBill(){ cart = []; renderSales(); }
-function finishBill(print){
-  if (!cart.length) { toast('Add at least one item'); return; }
+
+function clearBill(){
+  if (cart.length === 0) return toast('Cart is already empty');
+  cart = [];
+  renderSales();
+  toast('Bill cleared');
+}
+
+function finishBill(printImmediate){
+  if (!cart.length) {
+    toast('Cart is empty — please add products before billing');
+    $('#bBar')?.focus();
+    return;
+  }
   const t = calc();
   const bill = {
-    no: state.billNo, date: new Date().toISOString(),
-    customer: $('#bCust').value, salesperson: $('#bSp').value, payment: $('#bPay').value,
-    items: cart.map(c => ({...c, ...lineOf(c)})), ...t
+    no: state.billNo,
+    date: new Date().toISOString(),
+    customer: $('#bCust')?.value || 'WALK-IN CUSTOMER',
+    salesperson: $('#bSp')?.value || 'COUNTER',
+    payment: $('#bPay')?.value || 'CASH',
+    items: cart.map(c => ({ ...c, ...lineOf(c) })),
+    ...t
   };
-  state.sales.push(bill); state.billNo++; persist();
-  if (print) printBill(bill);
-  toast('Bill ' + String(bill.no).padStart(5,'0') + ' saved');
-  cart = []; renderSales();
+
+  state.sales.push(bill);
+  state.billNo++;
+  persist();
+
+  if (printImmediate) {
+    printBill(bill);
+  } else {
+    showReceiptModal(bill);
+  }
+
+  toast(`Bill #${String(bill.no).padStart(5,'0')} generated successfully!`);
+  cart = [];
+  renderSales();
 }
+
+function showReceiptModal(b){
+  const area = $('#receiptModalArea');
+  if (!area) return;
+  const rows = b.items.map((i, n) => `
+    <tr>
+      <td>${n+1}. ${esc(i.name)}</td>
+      <td style="text-align:center">${i.qty}</td>
+      <td style="text-align:right">₹ ${i.rate.toFixed(2)}</td>
+      <td style="text-align:right;font-weight:700">₹ ${i.amount.toFixed(2)}</td>
+    </tr>
+  `).join('');
+
+  area.innerHTML = `
+    <div class="receipt-modal-backdrop" id="modalBackdrop">
+      <div class="receipt-modal-card">
+        <div class="receipt-modal-header">
+          <div style="display:flex;align-items:center;gap:8px">
+            <svg style="width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <b style="font-size:14px;letter-spacing:.4px">Bill Saved Successfully</b>
+          </div>
+          <button id="closeModal" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;font-weight:800">X</button>
+        </div>
+        <div class="receipt-modal-body">
+          <div style="text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:12px;margin-bottom:12px">
+            <h3 style="margin:0;font-size:18px;color:#0f172a;letter-spacing:.5px">ABC SUPER STORES</h3>
+            <p style="margin:2px 0 0;font-size:11px;color:#64748b">Billing POS &amp; Inventory Management</p>
+            <p style="margin:6px 0 0;font-size:12px"><b>Bill #${String(b.no).padStart(5,'0')}</b> &nbsp;|&nbsp; ${new Date(b.date).toLocaleString('en-IN')}</p>
+            <p style="margin:2px 0 0;font-size:11px;color:#475569">Customer: <b>${esc(b.customer)}</b> | Mode: <b>${esc(b.payment)}</b></p>
+          </div>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12px">
+            <thead>
+              <tr style="border-bottom:1px solid #cbd5e1;color:#475569">
+                <th style="text-align:left;padding-bottom:4px">Item</th>
+                <th style="text-align:center;padding-bottom:4px">Qty</th>
+                <th style="text-align:right;padding-bottom:4px">Rate</th>
+                <th style="text-align:right;padding-bottom:4px">Amt</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="border-top:1px dashed #cbd5e1;padding-top:8px;display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between"><span>Taxable Value:</span><b>₹ ${b.taxable.toFixed(2)}</b></div>
+            <div style="display:flex;justify-content:space-between"><span>GST (CGST+SGST):</span><b>₹ ${b.gst.toFixed(2)}</b></div>
+            ${b.disc > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--primary)"><span>Discount:</span><b>-₹ ${b.disc.toFixed(2)}</b></div>` : ''}
+            <div style="display:flex;justify-content:space-between;border-top:1px solid #0f172a;padding-top:6px;font-size:15px;color:#0f172a">
+              <b>NET TOTAL PAID:</b>
+              <b>₹ ${b.final.toFixed(2)}</b>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-modal-actions">
+          <button class="btn-sec" id="modalDismiss">Close</button>
+          <button class="btn-save" id="modalPrint" style="background:var(--primary)">
+            <svg style="width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.5" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Receipt
+          </button>
+        </div>
+      </div>
+    </div>`;
+
+  const dismiss = () => { area.innerHTML = ''; };
+  $('#closeModal').onclick = dismiss;
+  $('#modalDismiss').onclick = dismiss;
+  $('#modalPrint').onclick = () => {
+    printBill(b);
+    dismiss();
+  };
+}
+
 function printBill(b){
-  const rows = b.items.map((i, n) => `<tr><td>${n+1}</td><td>${esc(i.name)}</td><td style="text-align:right">${i.qty} x ${i.rate.toFixed(2)}</td><td style="text-align:right">${i.amount.toFixed(2)}</td></tr>`).join('');
-  printHTML('Bill ' + b.no, `<div style="width:300px;margin:0 auto;font-family:monospace;font-size:12px">
-    <h2>ABC SUPER STORES</h2><p style="text-align:center">Bill No: ${String(b.no).padStart(5,'0')}<br>${new Date(b.date).toLocaleString('en-IN')}<br>
-    Customer: ${esc(b.customer)} | ${esc(b.payment)}</p>
-    <table>${rows}</table>
-    <table><tr><td>Taxable</td><td style="text-align:right">${b.taxable.toFixed(2)}</td></tr>
-    <tr><td>CGST</td><td style="text-align:right">${(b.gst/2).toFixed(2)}</td></tr>
-    <tr><td>SGST</td><td style="text-align:right">${(b.gst/2).toFixed(2)}</td></tr>
-    <tr><td>Discount</td><td style="text-align:right">-${b.disc.toFixed(2)}</td></tr>
-    <tr><td>Round Off</td><td style="text-align:right">${b.round.toFixed(2)}</td></tr>
-    <tr><th>NET</th><th style="text-align:right">Rs ${b.final.toFixed(2)}</th></tr></table>
-    <p style="text-align:center">Thank you — visit again</p></div>`);
+  const rows = b.items.map((i, n) => `
+    <tr>
+      <td>${n+1}</td>
+      <td>${esc(i.name)}</td>
+      <td style="text-align:right">${i.qty} x ${i.rate.toFixed(2)}</td>
+      <td style="text-align:right">₹ ${i.amount.toFixed(2)}</td>
+    </tr>`).join('');
+
+  printHTML('Bill #' + b.no, `
+    <div style="width:320px;margin:0 auto;font-family:monospace;font-size:12px;color:#000">
+      <h2 style="margin:2px 0;text-align:center">ABC SUPER STORES</h2>
+      <p style="text-align:center;margin:0 0 6px">Tax Invoice / Retail Receipt</p>
+      <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:6px 0;margin:6px 0">
+        <div>Bill No: <b>${String(b.no).padStart(5,'0')}</b></div>
+        <div>Date: ${new Date(b.date).toLocaleString('en-IN')}</div>
+        <div>Customer: ${esc(b.customer)}</div>
+        <div>Payment: ${esc(b.payment)}</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;margin:8px 0">
+        <thead>
+          <tr style="border-bottom:1px solid #000">
+            <th style="text-align:left">#</th>
+            <th style="text-align:left">Item</th>
+            <th style="text-align:right">Qty x Rate</th>
+            <th style="text-align:right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="border-top:1px dashed #000;padding-top:6px">
+        <div style="display:flex;justify-content:space-between"><span>Taxable:</span><span>₹ ${b.taxable.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>CGST:</span><span>₹ ${(b.gst/2).toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>SGST:</span><span>₹ ${(b.gst/2).toFixed(2)}</span></div>
+        ${b.disc > 0 ? `<div style="display:flex;justify-content:space-between"><span>Discount:</span><span>-₹ ${b.disc.toFixed(2)}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between"><span>Round Off:</span><span>${b.round >= 0 ? '+' : ''}${b.round.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid #000;margin-top:4px;padding-top:4px;font-size:14px;font-weight:bold">
+          <span>NET AMOUNT:</span><span>₹ ${b.final.toFixed(2)}</span>
+        </div>
+      </div>
+      <p style="text-align:center;margin:12px 0 0">*** Thank You! Visit Again ***</p>
+    </div>`);
 }
 
 /* ================= GLOBAL EVENTS ================= */
